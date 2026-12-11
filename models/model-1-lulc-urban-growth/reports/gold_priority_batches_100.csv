@@ -1,0 +1,642 @@
+rank,batch_100,anon_id,importance_score,tier,landsat_epochs_covered,covered_epochs,is_double_interpretation,zone,lat,lon
+1,Group 1,P4-0370,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.660655,73.849783
+2,Group 1,P4-0557,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.358286,74.028120
+3,Group 1,P4-0203,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.539561,73.696270
+4,Group 1,P4-0483,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.622743,73.999328
+5,Group 1,P4-0249,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.493964,74.051794
+6,Group 1,P4-0306,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.662877,73.731735
+7,Group 1,P4-0425,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.650280,73.929202
+8,Group 1,P4-0638,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.604880,73.775097
+9,Group 1,P4-0466,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.720617,73.772275
+10,Group 1,P4-0003,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.691585,73.810318
+11,Group 1,P4-0398,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.602427,73.732184
+12,Group 1,P4-0537,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.651718,73.807752
+13,Group 1,P4-0499,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.392430,74.024804
+14,Group 1,P4-0274,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.626838,73.954658
+15,Group 1,P4-0569,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.485136,74.021724
+16,Group 1,P4-0617,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.651175,73.992904
+17,Group 1,P4-0271,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.479424,74.072048
+18,Group 1,P4-0597,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.600951,73.754655
+19,Group 1,P4-0283,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.670589,73.834072
+20,Group 1,P4-0586,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.696082,73.792934
+21,Group 1,P4-0302,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.709821,73.779465
+22,Group 1,P4-0456,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.639253,73.994112
+23,Group 1,P4-0056,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.595729,73.743890
+24,Group 1,P4-0315,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.720283,73.762604
+25,Group 1,P4-0426,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.363134,74.021846
+26,Group 1,P4-0340,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.605544,73.752347
+27,Group 1,P4-0180,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.652511,73.804618
+28,Group 1,P4-0076,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.626551,73.951816
+29,Group 1,P4-0402,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.603389,73.754353
+30,Group 1,P4-0556,530,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Pune_Metro_Core,18.624092,73.998183
+31,Group 1,P4-0354,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.283744,73.792980
+32,Group 1,P4-0031,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.710441,74.195416
+33,Group 1,P4-0358,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.788537,73.564867
+34,Group 1,P4-0633,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.838041,73.957344
+35,Group 1,P4-0083,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.401288,73.580318
+36,Group 1,P4-0471,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.593083,74.142231
+37,Group 1,P4-0412,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.674374,73.595126
+38,Group 1,P4-0319,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.784306,74.048190
+39,Group 1,P4-0120,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.276643,73.969262
+40,Group 1,P4-0267,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.338683,73.657190
+41,Group 1,P4-0103,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.796474,73.806737
+42,Group 1,P4-0346,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.822723,73.604715
+43,Group 1,P4-0052,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.384553,73.665070
+44,Group 1,P4-0538,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.329560,73.792946
+45,Group 1,P4-0079,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.443934,73.591898
+46,Group 1,P4-0561,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.490724,74.110348
+47,Group 1,P4-0375,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.704277,73.570415
+48,Group 1,P4-0393,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.326794,74.019779
+49,Group 1,P4-0625,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.377839,73.635876
+50,Group 1,P4-0299,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.810039,74.043775
+51,Group 1,P4-0574,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.712314,73.593675
+52,Group 1,P4-0313,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.690756,73.610920
+53,Group 1,P4-0410,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.669072,73.611096
+54,Group 1,P4-0506,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.828867,73.965088
+55,Group 1,P4-0127,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.695640,73.575323
+56,Group 1,P4-0157,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.600385,74.138214
+57,Group 1,P4-0061,520,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Growth_Corridor,18.698021,73.567623
+58,Group 1,P4-0246,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,19.165926,73.645211
+59,Group 1,P4-0570,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.110404,73.616132
+60,Group 1,P4-0634,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.982351,73.530448
+61,Group 1,P4-0492,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.624502,73.424655
+62,Group 1,P4-0028,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.995219,73.654292
+63,Group 1,P4-0196,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.409098,73.468937
+64,Group 1,P4-0423,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.179152,73.638847
+65,Group 1,P4-0572,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,19.145331,73.574359
+66,Group 1,P4-0459,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.358337,73.528717
+67,Group 1,P4-0533,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.964733,73.600689
+68,Group 1,P4-0519,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,19.036227,73.627739
+69,Group 1,P4-0513,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.100348,73.650796
+70,Group 1,P4-0432,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.382053,73.510913
+71,Group 1,P4-0532,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,19.163812,73.616132
+72,Group 1,P4-0130,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.976572,73.625094
+73,Group 1,P4-0326,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,19.160658,73.666077
+74,Group 1,P4-0288,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.639898,73.418258
+75,Group 1,P4-0525,515,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Wet_West_Ghats,18.381370,73.527670
+76,Group 1,P4-0164,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.353612,74.621865
+77,Group 1,P4-0007,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,19.157172,74.244910
+78,Group 1,P4-0303,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.115604,74.341653
+79,Group 1,P4-0545,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.628712,74.465693
+80,Group 1,P4-0194,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.138019,73.935509
+81,Group 1,P4-0159,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.824800,74.397026
+82,Group 1,P4-0414,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.407997,74.295958
+83,Group 1,P4-0578,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.138406,74.141922
+84,Group 1,P4-0509,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.319283,73.874947
+85,Group 1,P4-0594,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.925617,74.175020
+86,Group 1,P4-0109,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.003719,73.827781
+87,Group 1,P4-0405,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.258145,74.494365
+88,Group 1,P4-0602,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.500684,74.549643
+89,Group 1,P4-0553,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.635785,74.306686
+90,Group 1,P4-0489,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.284049,74.361740
+91,Group 1,P4-0023,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.230024,73.778811
+92,Group 1,P4-0418,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.118442,74.470664
+93,Group 1,P4-0379,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.152195,74.020190
+94,Group 1,P4-0309,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.383191,74.513313
+95,Group 1,P4-0573,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.227346,74.085310
+96,Group 1,P4-0607,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.174319,74.235349
+97,Group 1,P4-0562,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.092935,73.832287
+98,Group 1,P4-0431,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.730596,74.284957
+99,Group 1,P4-0620,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.711144,74.468564
+100,Group 1,P4-0445,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.610210,74.543953
+101,Group 2,P4-0185,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.243344,73.705365
+102,Group 2,P4-0437,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.777706,74.340834
+103,Group 2,P4-0333,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.296584,74.579978
+104,Group 2,P4-0113,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.026849,73.718453
+105,Group 2,P4-0237,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.869560,74.020370
+106,Group 2,P4-0476,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.199179,73.917425
+107,Group 2,P4-0395,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.259625,73.828543
+108,Group 2,P4-0092,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.136218,74.200350
+109,Group 2,P4-0124,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.882134,74.151593
+110,Group 2,P4-0631,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.179084,74.084994
+111,Group 2,P4-0583,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.459529,74.574753
+112,Group 2,P4-0558,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.102326,74.429316
+113,Group 2,P4-0541,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.692437,74.303326
+114,Group 2,P4-0073,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.043097,73.838907
+115,Group 2,P4-0118,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.336982,74.579029
+116,Group 2,P4-0311,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.385360,74.260835
+117,Group 2,P4-0511,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.437175,74.268283
+118,Group 2,P4-0270,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.687253,74.225681
+119,Group 2,P4-0030,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.679677,74.462973
+120,Group 2,P4-0332,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.064390,73.862708
+121,Group 2,P4-0440,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.232571,73.837011
+122,Group 2,P4-0086,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.655518,74.453093
+123,Group 2,P4-0025,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.142199,73.908669
+124,Group 2,P4-0043,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.228008,73.683512
+125,Group 2,P4-0286,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.106194,74.365506
+126,Group 2,P4-0510,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.281447,74.488337
+127,Group 2,P4-0304,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.857368,73.971462
+128,Group 2,P4-0599,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.375296,74.618410
+129,Group 2,P4-0560,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.163671,74.216960
+130,Group 2,P4-0069,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.207843,74.089100
+131,Group 2,P4-0282,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.007346,73.720597
+132,Group 2,P4-0123,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,18.910384,74.163700
+133,Group 2,P4-0167,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.191943,73.931738
+134,Group 2,P4-0322,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.030006,73.704747
+135,Group 2,P4-0265,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,North_South_Transition,19.081257,73.828947
+136,Group 2,P4-0060,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.118627,74.353552
+137,Group 2,P4-0104,510,Tier 1: 4/4 Landsat + Double-Interp QC,4/4,2020|2010|2000|1990,True,Dry_East_Deccan,18.689442,74.464649
+138,Group 2,P4-0419,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.402700,73.967378
+139,Group 2,P4-0348,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.397618,73.712108
+140,Group 2,P4-0623,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.615534,73.830467
+141,Group 2,P4-0236,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.676383,73.765198
+142,Group 2,P4-0502,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.660861,73.883912
+143,Group 2,P4-0396,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.509497,73.700192
+144,Group 2,P4-0295,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.449864,74.070218
+145,Group 2,P4-0024,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.409909,73.997157
+146,Group 2,P4-0565,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.626721,73.798827
+147,Group 2,P4-0609,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.623549,73.855436
+148,Group 2,P4-0629,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.382511,74.047010
+149,Group 2,P4-0255,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.669485,73.788287
+150,Group 2,P4-0341,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.584615,73.785477
+151,Group 2,P4-0051,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.714305,73.802193
+152,Group 2,P4-0087,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.635334,73.832038
+153,Group 2,P4-0392,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.393354,73.683176
+154,Group 2,P4-0189,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.663451,74.007338
+155,Group 2,P4-0126,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.663370,73.942772
+156,Group 2,P4-0213,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.644150,73.947726
+157,Group 2,P4-0048,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.624537,73.979980
+158,Group 2,P4-0455,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.651620,73.974984
+159,Group 2,P4-0257,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.650642,73.897915
+160,Group 2,P4-0575,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.350774,74.043777
+161,Group 2,P4-0481,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.656437,73.825352
+162,Group 2,P4-0181,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.525410,73.688420
+163,Group 2,P4-0474,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.687594,73.779909
+164,Group 2,P4-0496,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.487927,74.037336
+165,Group 2,P4-0242,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.704103,73.817912
+166,Group 2,P4-0276,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.550068,73.686811
+167,Group 2,P4-0321,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.660776,73.869692
+168,Group 2,P4-0293,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.512377,73.685394
+169,Group 2,P4-0125,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.651894,73.835907
+170,Group 2,P4-0388,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.498626,74.062283
+171,Group 2,P4-0088,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.641480,74.005191
+172,Group 2,P4-0568,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.673756,73.778017
+173,Group 2,P4-0500,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.689622,73.800091
+174,Group 2,P4-0391,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.700793,73.808831
+175,Group 2,P4-0099,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.352015,74.021057
+176,Group 2,P4-0227,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.661683,73.840675
+177,Group 2,P4-0233,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.659020,73.989729
+178,Group 2,P4-0577,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.402453,73.705541
+179,Group 2,P4-0450,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.629806,74.002130
+180,Group 2,P4-0169,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.596098,73.758671
+181,Group 2,P4-0027,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.646829,73.942022
+182,Group 2,P4-0641,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.454728,74.067067
+183,Group 2,P4-0193,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.625163,73.946137
+184,Group 2,P4-0146,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.623212,73.985676
+185,Group 2,P4-0248,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.490564,74.022830
+186,Group 2,P4-0289,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.692732,73.777881
+187,Group 2,P4-0610,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.648763,73.812039
+188,Group 2,P4-0229,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.717118,73.775999
+189,Group 2,P4-0603,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.650387,73.997744
+190,Group 2,P4-0291,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.657118,73.804301
+191,Group 2,P4-0493,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.653787,73.926051
+192,Group 2,P4-0273,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.600919,73.749822
+193,Group 2,P4-0212,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.647639,73.805790
+194,Group 2,P4-0078,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.717594,73.766037
+195,Group 2,P4-0430,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.359078,74.023856
+196,Group 2,P4-0604,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.606926,73.756317
+197,Group 2,P4-0260,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.640885,73.945756
+198,Group 2,P4-0307,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.390815,74.027085
+199,Group 2,P4-0397,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.391456,73.683190
+200,Group 2,P4-0220,430,Tier 2: 4/4 Landsat + Pune Metro Core,4/4,2020|2010|2000|1990,False,Pune_Metro_Core,18.509488,73.698771
+201,Group 3,P4-0105,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.575984,73.596502
+202,Group 3,P4-0022,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.336639,73.934556
+203,Group 3,P4-0170,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.759998,73.742394
+204,Group 3,P4-0458,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.770414,73.605715
+205,Group 3,P4-0012,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.846463,74.062646
+206,Group 3,P4-0566,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.305107,73.827743
+207,Group 3,P4-0058,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.454708,74.119625
+208,Group 3,P4-0323,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.430192,73.678919
+209,Group 3,P4-0129,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.762967,73.781360
+210,Group 3,P4-0353,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.586476,74.180647
+211,Group 3,P4-0216,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.427111,73.553694
+212,Group 3,P4-0576,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.295702,74.036700
+213,Group 3,P4-0325,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.337138,73.556999
+214,Group 3,P4-0175,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.304313,73.923116
+215,Group 3,P4-0547,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.758389,74.069964
+216,Group 3,P4-0555,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.403710,73.614659
+217,Group 3,P4-0067,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.563019,74.148920
+218,Group 3,P4-0639,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.339274,73.625960
+219,Group 3,P4-0075,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.602510,73.591168
+220,Group 3,P4-0327,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.381584,73.555494
+221,Group 3,P4-0421,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.849409,74.003402
+222,Group 3,P4-0552,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.816712,73.792075
+223,Group 3,P4-0516,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.809354,73.828565
+224,Group 3,P4-0182,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.331866,74.057792
+225,Group 3,P4-0535,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.773937,73.800919
+226,Group 3,P4-0384,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.424358,73.584105
+227,Group 3,P4-0589,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.590462,73.611451
+228,Group 3,P4-0447,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.300362,73.943860
+229,Group 3,P4-0144,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.288750,73.813095
+230,Group 3,P4-0373,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.318767,73.938355
+231,Group 3,P4-0434,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.835198,73.982417
+232,Group 3,P4-0349,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.781347,73.581719
+233,Group 3,P4-0263,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.413629,73.675070
+234,Group 3,P4-0077,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.567973,74.165384
+235,Group 3,P4-0401,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.352274,73.551195
+236,Group 3,P4-0026,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.389049,73.649134
+237,Group 3,P4-0121,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.347223,73.638104
+238,Group 3,P4-0239,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.373927,73.657486
+239,Group 3,P4-0155,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.525859,73.675060
+240,Group 3,P4-0266,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.769404,73.770784
+241,Group 3,P4-0089,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.433401,73.597096
+242,Group 3,P4-0544,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.803311,74.053491
+243,Group 3,P4-0133,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.785093,73.807386
+244,Group 3,P4-0336,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.686910,73.568001
+245,Group 3,P4-0366,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.325768,74.031140
+246,Group 3,P4-0241,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.461448,74.111351
+247,Group 3,P4-0622,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.609349,74.141865
+248,Group 3,P4-0316,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.754309,73.783983
+249,Group 3,P4-0310,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.581521,73.612091
+250,Group 3,P4-0628,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.478657,74.081428
+251,Group 3,P4-0368,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.318387,74.019259
+252,Group 3,P4-0534,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.788364,73.577676
+253,Group 3,P4-0098,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.342157,73.650067
+254,Group 3,P4-0305,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.301643,74.032126
+255,Group 3,P4-0616,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.298621,73.831193
+256,Group 3,P4-0128,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.761297,73.774826
+257,Group 3,P4-0495,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.429598,73.559921
+258,Group 3,P4-0635,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.811812,73.788979
+259,Group 3,P4-0482,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.432005,73.591711
+260,Group 3,P4-0059,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.710380,73.588855
+261,Group 3,P4-0601,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.385543,73.651717
+262,Group 3,P4-0036,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.807097,74.051762
+263,Group 3,P4-0475,420,Tier 3: 4/4 Landsat + Growth Corridor,4/4,2020|2010|2000|1990,False,Growth_Corridor,18.564922,74.150047
+264,Group 3,P4-0172,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.844042,73.422903
+265,Group 3,P4-0505,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.745171,73.398502
+266,Group 3,P4-0389,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.898082,73.678994
+267,Group 3,P4-0490,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.886473,73.506226
+268,Group 3,P4-0406,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.916105,73.450710
+269,Group 3,P4-0093,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.711134,73.349327
+270,Group 3,P4-0539,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.923684,73.550045
+271,Group 3,P4-0314,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.768572,73.441249
+272,Group 3,P4-0033,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.936690,73.657325
+273,Group 3,P4-0142,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.877902,73.452485
+274,Group 3,P4-0174,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.957710,73.499896
+275,Group 3,P4-0463,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.884620,73.546110
+276,Group 3,P4-0158,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.110453,73.585780
+277,Group 3,P4-0038,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.721521,73.422336
+278,Group 3,P4-0606,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.919904,73.483998
+279,Group 3,P4-0491,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.208623,73.627839
+280,Group 3,P4-0245,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.931261,73.514089
+281,Group 3,P4-0010,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.001424,73.613491
+282,Group 3,P4-0165,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.134960,73.600401
+283,Group 3,P4-0359,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.422576,73.527888
+284,Group 3,P4-0053,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.086126,73.671881
+285,Group 3,P4-0195,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.908356,73.531095
+286,Group 3,P4-0592,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.974403,73.553881
+287,Group 3,P4-0448,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.205001,73.652262
+288,Group 3,P4-0298,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.395147,73.486949
+289,Group 3,P4-0308,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.399380,73.543135
+290,Group 3,P4-0435,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.749684,73.419230
+291,Group 3,P4-0046,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.015029,73.657268
+292,Group 3,P4-0247,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.117591,73.635638
+293,Group 3,P4-0377,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.982831,73.592274
+294,Group 3,P4-0478,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.763262,73.390364
+295,Group 3,P4-0342,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.892548,73.486523
+296,Group 3,P4-0485,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.952927,73.616741
+297,Group 3,P4-0029,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.705067,73.368444
+298,Group 3,P4-0292,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.658576,73.415241
+299,Group 3,P4-0148,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.720541,73.402717
+300,Group 3,P4-0223,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.893440,73.463164
+301,Group 4,P4-0637,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.409484,73.449624
+302,Group 4,P4-0135,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.907010,73.498355
+303,Group 4,P4-0143,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.631352,73.401277
+304,Group 4,P4-0163,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.956474,73.583949
+305,Group 4,P4-0256,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.751509,73.442829
+306,Group 4,P4-0439,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.643027,73.435859
+307,Group 4,P4-0621,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.131964,73.563352
+308,Group 4,P4-0584,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.762068,73.409155
+309,Group 4,P4-0324,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.925996,73.533789
+310,Group 4,P4-0446,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.911040,73.671487
+311,Group 4,P4-0039,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.914336,73.466106
+312,Group 4,P4-0387,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.192288,73.656330
+313,Group 4,P4-0015,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.732997,73.401177
+314,Group 4,P4-0587,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.417969,73.459771
+315,Group 4,P4-0191,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.144145,73.561250
+316,Group 4,P4-0438,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.758969,73.427395
+317,Group 4,P4-0457,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.984107,73.546958
+318,Group 4,P4-0269,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.967411,73.632577
+319,Group 4,P4-0100,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.390617,73.496926
+320,Group 4,P4-0171,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.894390,73.513276
+321,Group 4,P4-0178,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.975640,73.538769
+322,Group 4,P4-0329,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.379825,73.538189
+323,Group 4,P4-0433,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.879874,73.461579
+324,Group 4,P4-0636,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.747441,73.410430
+325,Group 4,P4-0376,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.008749,73.651048
+326,Group 4,P4-0543,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.759642,73.443039
+327,Group 4,P4-0449,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.902973,73.535984
+328,Group 4,P4-0153,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.890879,73.549189
+329,Group 4,P4-0640,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.636969,73.424540
+330,Group 4,P4-0032,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.895597,73.672748
+331,Group 4,P4-0290,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.890159,73.492810
+332,Group 4,P4-0268,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.195242,73.652337
+333,Group 4,P4-0339,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.935602,73.514621
+334,Group 4,P4-0139,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.884272,73.502259
+335,Group 4,P4-0021,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,19.146073,73.565226
+336,Group 4,P4-0551,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.643419,73.417941
+337,Group 4,P4-0524,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.416913,73.463188
+338,Group 4,P4-0141,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.391688,73.495213
+339,Group 4,P4-0045,415,Tier 4: 4/4 Landsat + Western Ghats,4/4,2020|2010|2000|1990,False,Wet_West_Ghats,18.351990,73.549494
+340,Group 4,P4-0114,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.034644,73.844850
+341,Group 4,P4-0408,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.302492,74.018677
+342,Group 4,P4-0521,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.491622,74.409285
+343,Group 4,P4-0497,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.155494,73.790177
+344,Group 4,P4-0047,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.216056,74.134484
+345,Group 4,P4-0068,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.984024,74.084963
+346,Group 4,P4-0066,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.332002,73.746930
+347,Group 4,P4-0467,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.109348,73.731791
+348,Group 4,P4-0040,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.379155,73.826263
+349,Group 4,P4-0209,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.091459,74.262926
+350,Group 4,P4-0585,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.723129,74.397387
+351,Group 4,P4-0361,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.001966,73.895337
+352,Group 4,P4-0016,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,19.206131,74.284924
+353,Group 4,P4-0618,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.070008,74.509080
+354,Group 4,P4-0371,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.630659,74.243002
+355,Group 4,P4-0107,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.819306,74.299104
+356,Group 4,P4-0200,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.313157,74.311387
+357,Group 4,P4-0173,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.228812,74.234260
+358,Group 4,P4-0611,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.147434,73.846097
+359,Group 4,P4-0147,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.241328,74.007491
+360,Group 4,P4-0582,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.073739,74.310342
+361,Group 4,P4-0355,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.688280,74.353983
+362,Group 4,P4-0364,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.345691,74.482185
+363,Group 4,P4-0054,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.942941,74.110544
+364,Group 4,P4-0608,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.420963,74.547010
+365,Group 4,P4-0192,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.769805,74.258322
+366,Group 4,P4-0254,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.230516,73.962441
+367,Group 4,P4-0020,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.209938,73.735017
+368,Group 4,P4-0285,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.060883,74.443623
+369,Group 4,P4-0013,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.568184,74.544064
+370,Group 4,P4-0462,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.084768,73.785012
+371,Group 4,P4-0591,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.102666,73.712295
+372,Group 4,P4-0111,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.210215,74.195190
+373,Group 4,P4-0065,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.261936,74.398714
+374,Group 4,P4-0494,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.349100,74.279445
+375,Group 4,P4-0214,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.920553,73.713568
+376,Group 4,P4-0518,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.343203,73.841941
+377,Group 4,P4-0154,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.045082,73.897333
+378,Group 4,P4-0150,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.321700,74.350530
+379,Group 4,P4-0186,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.684983,74.423696
+380,Group 4,P4-0424,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.725027,74.247420
+381,Group 4,P4-0259,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.782449,74.303241
+382,Group 4,P4-0071,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.977970,74.122327
+383,Group 4,P4-0318,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.348778,74.521928
+384,Group 4,P4-0272,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.637528,74.421296
+385,Group 4,P4-0106,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.177085,74.182862
+386,Group 4,P4-0070,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.245251,73.745592
+387,Group 4,P4-0145,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.883678,73.712426
+388,Group 4,P4-0598,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.992389,73.794233
+389,Group 4,P4-0367,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.140703,74.053433
+390,Group 4,P4-0208,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.993896,73.860908
+391,Group 4,P4-0166,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.415615,74.579690
+392,Group 4,P4-0312,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.164149,73.953884
+393,Group 4,P4-0110,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.460712,74.409106
+394,Group 4,P4-0385,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.800874,74.376614
+395,Group 4,P4-0588,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.276751,74.456846
+396,Group 4,P4-0280,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.637796,74.338247
+397,Group 4,P4-0041,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.954190,74.082276
+398,Group 4,P4-0632,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.255314,74.363264
+399,Group 4,P4-0461,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.093131,73.863652
+400,Group 4,P4-0055,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.994352,73.684505
+401,Group 5,P4-0501,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.111060,74.284110
+402,Group 5,P4-0264,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.175058,73.841377
+403,Group 5,P4-0563,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.663146,74.300601
+404,Group 5,P4-0614,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.114535,73.906569
+405,Group 5,P4-0443,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.923518,74.130873
+406,Group 5,P4-0477,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.091630,74.389657
+407,Group 5,P4-0331,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.363028,74.586349
+408,Group 5,P4-0149,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.170730,74.155379
+409,Group 5,P4-0136,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.883342,74.179214
+410,Group 5,P4-0018,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.144768,74.236045
+411,Group 5,P4-0049,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.667117,74.208137
+412,Group 5,P4-0512,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.019312,73.850189
+413,Group 5,P4-0225,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.827421,74.369683
+414,Group 5,P4-0235,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.298866,74.333584
+415,Group 5,P4-0554,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.134580,73.735021
+416,Group 5,P4-0515,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.414895,74.256164
+417,Group 5,P4-0399,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.247969,73.981348
+418,Group 5,P4-0117,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.363351,74.248718
+419,Group 5,P4-0179,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.708593,74.431014
+420,Group 5,P4-0613,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.442897,74.535589
+421,Group 5,P4-0531,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.742423,74.411264
+422,Group 5,P4-0019,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.382315,74.489460
+423,Group 5,P4-0206,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.489106,74.385707
+424,Group 5,P4-0627,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.759855,74.279142
+425,Group 5,P4-0546,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.746984,74.246469
+426,Group 5,P4-0057,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.064484,73.792288
+427,Group 5,P4-0284,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.123479,74.430382
+428,Group 5,P4-0261,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.074488,74.460590
+429,Group 5,P4-0454,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.226341,73.755153
+430,Group 5,P4-0626,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.120016,74.152503
+431,Group 5,P4-0262,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,19.200355,74.263833
+432,Group 5,P4-0498,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.707293,74.220184
+433,Group 5,P4-0226,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.798051,74.343886
+434,Group 5,P4-0090,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.128000,74.180538
+435,Group 5,P4-0137,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.204478,73.896845
+436,Group 5,P4-0404,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.218649,73.821700
+437,Group 5,P4-0297,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.049742,73.830864
+438,Group 5,P4-0615,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.033385,73.684198
+439,Group 5,P4-0275,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.193268,74.103075
+440,Group 5,P4-0338,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.327531,73.766952
+441,Group 5,P4-0596,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.905553,73.700581
+442,Group 5,P4-0436,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.169780,74.067174
+443,Group 5,P4-0507,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.158835,74.046812
+444,Group 5,P4-0037,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.294178,74.311462
+445,Group 5,P4-0156,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.129771,73.839407
+446,Group 5,P4-0044,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.586895,74.545152
+447,Group 5,P4-0177,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.158637,74.180112
+448,Group 5,P4-0630,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.085071,74.294989
+449,Group 5,P4-0199,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.438062,74.287597
+450,Group 5,P4-0215,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.989203,73.723300
+451,Group 5,P4-0231,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.629989,74.438670
+452,Group 5,P4-0096,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.048176,73.871085
+453,Group 5,P4-0486,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.471769,74.390315
+454,Group 5,P4-0152,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.159832,73.910835
+455,Group 5,P4-0162,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.162145,73.935354
+456,Group 5,P4-0550,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.246335,73.785826
+457,Group 5,P4-0409,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.325875,73.845205
+458,Group 5,P4-0328,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.654801,74.316848
+459,Group 5,P4-0527,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.239511,73.820124
+460,Group 5,P4-0006,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.161169,73.830976
+461,Group 5,P4-0600,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.099754,73.682551
+462,Group 5,P4-0160,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.359749,73.843538
+463,Group 5,P4-0108,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.004150,73.810393
+464,Group 5,P4-0188,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.071951,73.815042
+465,Group 5,P4-0161,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.941770,74.092601
+466,Group 5,P4-0411,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.205276,73.940213
+467,Group 5,P4-0002,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.215850,73.767216
+468,Group 5,P4-0190,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.257479,73.710963
+469,Group 5,P4-0522,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.265502,74.507966
+470,Group 5,P4-0344,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.652801,74.289550
+471,Group 5,P4-0222,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.726333,74.382294
+472,Group 5,P4-0480,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.395621,74.249999
+473,Group 5,P4-0548,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.325133,73.733562
+474,Group 5,P4-0097,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.233104,73.793629
+475,Group 5,P4-0514,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.182929,73.920099
+476,Group 5,P4-0119,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.141582,74.186430
+477,Group 5,P4-0204,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.229741,73.698338
+478,Group 5,P4-0183,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.094520,74.283894
+479,Group 5,P4-0517,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.360417,74.514229
+480,Group 5,P4-0017,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.055604,73.844807
+481,Group 5,P4-0230,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.295956,74.354884
+482,Group 5,P4-0134,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.251945,74.508288
+483,Group 5,P4-0526,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.165280,74.034298
+484,Group 5,P4-0221,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.693353,74.412572
+485,Group 5,P4-0234,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.357368,74.488682
+486,Group 5,P4-0484,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.989871,74.116565
+487,Group 5,P4-0080,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.705415,74.456347
+488,Group 5,P4-0460,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.722008,74.475360
+489,Group 5,P4-0085,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.884910,74.166105
+490,Group 5,P4-0334,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.071437,74.436786
+491,Group 5,P4-0064,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.052167,73.858800
+492,Group 5,P4-0580,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.994545,73.711861
+493,Group 5,P4-0014,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.696383,74.344848
+494,Group 5,P4-0383,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.353804,74.474211
+495,Group 5,P4-0468,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.455437,74.563967
+496,Group 5,P4-0001,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.391362,74.270465
+497,Group 5,P4-0595,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.285442,74.372804
+498,Group 5,P4-0258,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.466867,74.582691
+499,Group 5,P4-0224,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.893343,74.172329
+500,Group 5,P4-0624,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.011887,73.710872
+501,Group 6,P4-0211,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.796297,74.386310
+502,Group 6,P4-0243,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.091646,73.842846
+503,Group 6,P4-0488,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.218379,73.740374
+504,Group 6,P4-0228,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.320589,73.742734
+505,Group 6,P4-0469,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.888611,73.681346
+506,Group 6,P4-0072,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.205642,74.203722
+507,Group 6,P4-0205,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.628684,74.456023
+508,Group 6,P4-0400,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.250455,73.753544
+509,Group 6,P4-0487,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.768520,74.276259
+510,Group 6,P4-0503,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.611542,74.534565
+511,Group 6,P4-0540,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.869609,74.029768
+512,Group 6,P4-0470,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.812551,74.305110
+513,Group 6,P4-0374,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.136003,73.915270
+514,Group 6,P4-0452,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.076657,74.292471
+515,Group 6,P4-0413,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.043321,73.845077
+516,Group 6,P4-0101,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.109117,74.347632
+517,Group 6,P4-0335,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.154148,73.835560
+518,Group 6,P4-0005,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.575513,74.547457
+519,Group 6,P4-0429,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.184368,73.934355
+520,Group 6,P4-0296,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.148561,74.052540
+521,Group 6,P4-0131,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.495089,74.391085
+522,Group 6,P4-0416,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.153918,73.798128
+523,Group 6,P4-0415,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.301603,74.340954
+524,Group 6,P4-0116,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.716279,74.462857
+525,Group 6,P4-0201,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.219782,73.829396
+526,Group 6,P4-0035,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.423149,74.554390
+527,Group 6,P4-0363,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.126000,74.156728
+528,Group 6,P4-0559,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.001602,73.713231
+529,Group 6,P4-0320,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.236861,73.708555
+530,Group 6,P4-0549,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.362333,74.521323
+531,Group 6,P4-0253,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.134077,74.207166
+532,Group 6,P4-0442,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.135418,73.908143
+533,Group 6,P4-0294,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.883634,73.706161
+534,Group 6,P4-0008,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.132087,74.185056
+535,Group 6,P4-0350,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.324719,73.877194
+536,Group 6,P4-0095,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.278626,74.361476
+537,Group 6,P4-0138,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.137427,74.048913
+538,Group 6,P4-0605,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.031437,73.715567
+539,Group 6,P4-0232,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.246315,73.976251
+540,Group 6,P4-0520,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.461959,74.570201
+541,Group 6,P4-0252,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.228751,73.750854
+542,Group 6,P4-0074,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.115648,73.911410
+543,Group 6,P4-0581,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.196763,73.921435
+544,Group 6,P4-0343,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.283335,74.484358
+545,Group 6,P4-0351,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.227170,74.230295
+546,Group 6,P4-0530,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.055306,73.840533
+547,Group 6,P4-0009,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.824992,74.373108
+548,Group 6,P4-0218,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.696228,74.301888
+549,Group 6,P4-0187,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.633999,74.337977
+550,Group 6,P4-0207,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,19.241986,73.743904
+551,Group 6,P4-0382,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.120798,74.354111
+552,Group 6,P4-0317,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.976876,74.120338
+553,Group 6,P4-0612,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.112138,74.282121
+554,Group 6,P4-0386,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.150301,74.021051
+555,Group 6,P4-0427,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,North_South_Transition,18.856274,73.969761
+556,Group 6,P4-0122,410,Tier 5: 4/4 Landsat + Rural/Transition Balance,4/4,2020|2010|2000|1990,False,Dry_East_Deccan,18.495083,74.389380
+557,Group 6,P4-0062,350,Tier 6: Partial Landsat (3/4 epochs),3/4,2020|2010|2000,True,Dry_East_Deccan,18.465221,74.719365
+558,Group 6,P4-0091,350,Tier 6: Partial Landsat (3/4 epochs),3/4,2020|2010|2000,True,Dry_East_Deccan,18.495575,74.710221
+559,Group 6,P4-0345,250,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,True,Dry_East_Deccan,18.332355,74.716457
+560,Group 6,P4-0378,250,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,True,Dry_East_Deccan,18.148185,74.678750
+561,Group 6,P4-0050,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.279206,74.713421
+562,Group 6,P4-0168,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.317177,74.720740
+563,Group 6,P4-0278,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.200538,74.691137
+564,Group 6,P4-0279,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.246109,74.702692
+565,Group 6,P4-0287,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.227920,74.688535
+566,Group 6,P4-0428,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.147379,74.683006
+567,Group 6,P4-0504,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.196203,74.693131
+568,Group 6,P4-0529,200,Tier 6: Partial Landsat (2/4 epochs),2/4,2020|2010,False,Dry_East_Deccan,18.297625,74.701185
+569,Group 6,P4-0277,150,Tier 6: Partial Landsat (1/4 epochs),1/4,2010,True,Dry_East_Deccan,18.240437,74.717174
+570,Group 6,P4-0004,100,Tier 6: Partial Landsat (1/4 epochs),1/4,2010,False,Dry_East_Deccan,18.278134,74.722222
+571,Group 6,P4-0034,100,Tier 6: Partial Landsat (1/4 epochs),1/4,2010,False,Dry_East_Deccan,18.381489,74.757273
+572,Group 6,P4-0184,100,Tier 6: Partial Landsat (1/4 epochs),1/4,2010,False,Dry_East_Deccan,18.242323,74.709225
+573,Group 6,P4-0451,100,Tier 6: Partial Landsat (1/4 epochs),1/4,2010,False,Dry_East_Deccan,18.306630,74.740344
+574,Group 6,P4-0042,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.330246,74.759899
+575,Group 6,P4-0081,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.085402,74.765055
+576,Group 6,P4-0564,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.318060,74.772976
+577,Group 6,P4-0619,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.343277,74.773227
+578,Group 6,P4-0453,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.340025,74.774367
+579,Group 6,P4-0473,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.158629,74.778004
+580,Group 6,P4-0444,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.396157,74.778554
+581,Group 6,P4-0464,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.362824,74.794215
+582,Group 6,P4-0422,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.143471,74.802414
+583,Group 6,P4-0465,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.063762,74.812993
+584,Group 6,P4-0281,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.064348,74.864303
+585,Group 6,P4-0176,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.046207,74.910521
+586,Group 6,P4-0523,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,17.963779,74.920479
+587,Group 6,P4-0479,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.136511,74.933447
+588,Group 6,P4-0238,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.162010,74.980239
+589,Group 6,P4-0508,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.119711,75.013990
+590,Group 6,P4-0590,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.248506,75.035000
+591,Group 6,P4-0151,50,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,True,Dry_East_Deccan,18.262062,75.041814
+592,Group 6,P4-0403,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.288736,74.741790
+593,Group 6,P4-0251,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.334031,74.751377
+594,Group 6,P4-0301,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.308275,74.753968
+595,Group 6,P4-0210,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.295540,74.761083
+596,Group 6,P4-0365,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.379601,74.764943
+597,Group 6,P4-0394,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.073472,74.765354
+598,Group 6,P4-0357,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.354390,74.769805
+599,Group 6,P4-0579,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.086229,74.776394
+600,Group 6,P4-0347,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.360908,74.778883
+601,Group 7,P4-0372,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.292310,74.780673
+602,Group 7,P4-0441,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.403481,74.781385
+603,Group 7,P4-0593,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.172464,74.783376
+604,Group 7,P4-0337,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.396436,74.785086
+605,Group 7,P4-0536,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.353056,74.787979
+606,Group 7,P4-0115,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.337059,74.789135
+607,Group 7,P4-0244,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.298830,74.791736
+608,Group 7,P4-0360,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.388584,74.795036
+609,Group 7,P4-0300,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.347101,74.797925
+610,Group 7,P4-0369,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.386965,74.802991
+611,Group 7,P4-0380,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.022551,74.817571
+612,Group 7,P4-0082,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.028801,74.832870
+613,Group 7,P4-0140,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.028010,74.860647
+614,Group 7,P4-0420,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.060283,74.868275
+615,Group 7,P4-0417,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.998199,74.885608
+616,Group 7,P4-0472,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.069791,74.896618
+617,Group 7,P4-0112,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.015288,74.897216
+618,Group 7,P4-0407,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.022070,74.902031
+619,Group 7,P4-0542,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.028036,74.903161
+620,Group 7,P4-0011,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.970825,74.911409
+621,Group 7,P4-0217,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.062751,74.917600
+622,Group 7,P4-0063,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.052719,74.921006
+623,Group 7,P4-0094,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.027502,74.921017
+624,Group 7,P4-0250,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.138953,74.936850
+625,Group 7,P4-0571,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.146820,74.950177
+626,Group 7,P4-0202,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.961620,74.953629
+627,Group 7,P4-0084,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.148448,74.953864
+628,Group 7,P4-0132,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.950504,74.957598
+629,Group 7,P4-0362,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.918509,74.970353
+630,Group 7,P4-0240,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.161738,74.974283
+631,Group 7,P4-0102,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.174483,74.976550
+632,Group 7,P4-0219,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.942644,74.981114
+633,Group 7,P4-0567,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.241188,74.996689
+634,Group 7,P4-0356,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.246610,75.017122
+635,Group 7,P4-0381,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.251220,75.021095
+636,Group 7,P4-0197,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.108864,75.022212
+637,Group 7,P4-0198,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.113472,75.030720
+638,Group 7,P4-0390,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.120793,75.035258
+639,Group 7,P4-0352,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,18.092321,75.036670
+640,Group 7,P4-0528,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.978397,75.125903
+641,Group 7,P4-0330,0,Tier 7: Zero Browser Landsat (0/4 Fringe),0/4,none,False,Dry_East_Deccan,17.975953,75.131284

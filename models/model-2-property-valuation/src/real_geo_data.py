@@ -55,3 +55,40 @@ HIGHWAYS = {
     "Pune-Solapur Highway (Hadapsar junction)": {"lat": 18.5008, "lon": 73.9350},
     "Old Mumbai-Pune Highway (Wakad)":          {"lat": 18.5985, "lon": 73.7610},
 }
+
+# PMRDA Pune Ring Road alignment reference nodes (real corridor anchor points)
+RING_ROAD_NODES = {
+    "Urse / Dehu Ring Interchange":     {"lat": 18.7030, "lon": 73.7110},
+    "Marunji / Hinjawadi West Ring":    {"lat": 18.6105, "lon": 73.7120},
+    "Bhugaon / Paud Ring Node":         {"lat": 18.4995, "lon": 73.7490},
+    "Narhe / Sinhagad Ring Node":       {"lat": 18.4360, "lon": 73.8160},
+    "Fursungi / Hadapsar Ring Node":    {"lat": 18.4810, "lon": 73.9720},
+    "Wagholi / Kesnand Ring Node":      {"lat": 18.5870, "lon": 74.0060},
+    "Charholi / Alandi Ring Node":      {"lat": 18.6650, "lon": 73.9040},
+}
+
+# Real historical RBI policy repo rate (%) by year (macro home-loan rate anchor)
+RBI_REPO_RATE_BY_YEAR = {
+    2019: 5.15,
+    2020: 4.00,
+    2021: 4.00,
+    2022: 6.25,
+    2023: 6.50,
+    2024: 6.50,
+    2025: 6.25,
+    2026: 6.00,
+}
+
+# Civic utility and government corridor profiles per Pune micro-market
+LOCALITY_POLICY_DEFAULTS = {
+    "Hinjawadi":        {"water_supply_type": "Mixed_Borewell",   "govt_scheme_benefit": "Ring_Road_Corridor", "base_rr_2019": 3950},
+    "Wakad":            {"water_supply_type": "PMC_PCMC_Piped",   "govt_scheme_benefit": "None",               "base_rr_2019": 4300},
+    "Baner":            {"water_supply_type": "PMC_PCMC_Piped",   "govt_scheme_benefit": "Smart_City_Zone",    "base_rr_2019": 5400},
+    "Balewadi":         {"water_supply_type": "PMC_PCMC_Piped",   "govt_scheme_benefit": "Smart_City_Zone",    "base_rr_2019": 4950},
+    "Kharadi":          {"water_supply_type": "PMC_PCMC_Piped",   "govt_scheme_benefit": "None",               "base_rr_2019": 4800},
+    "Hadapsar":         {"water_supply_type": "Mixed_Borewell",   "govt_scheme_benefit": "Ring_Road_Corridor", "base_rr_2019": 3900},
+    "Viman Nagar":      {"water_supply_type": "PMC_PCMC_Piped",   "govt_scheme_benefit": "None",               "base_rr_2019": 5250},
+    "Kothrud":          {"water_supply_type": "PMC_PCMC_Piped",   "govt_scheme_benefit": "None",               "base_rr_2019": 5800},
+    "Wagholi":          {"water_supply_type": "Tanker_Dependent", "govt_scheme_benefit": "PMAY_Affordable",    "base_rr_2019": 3100},
+    "Pimpri-Chinchwad": {"water_supply_type": "PMC_PCMC_Piped",   "govt_scheme_benefit": "Smart_City_Zone",    "base_rr_2019": 4150},
+}

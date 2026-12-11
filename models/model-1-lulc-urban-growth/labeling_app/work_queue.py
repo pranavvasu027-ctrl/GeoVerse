@@ -29,6 +29,7 @@ import shutil
 from datetime import datetime, timezone
 import pandas as pd
 from .schema import EPOCHS, CONFIDENCE_LEVELS, ALL_CLASSES, validate_epoch_annotation
+from .storage import atomic_write_json, get_file_lock
 
 # Conservative 4-epoch intersection bounding box for Landsat Path 147, Row 047
 PRIMARY_LANDSAT_BBOX = {
@@ -348,10 +349,7 @@ def save_persistent_queue(storage_dir: str, dataset: str, queue_data: dict) -> b
     """
     os.makedirs(storage_dir, exist_ok=True)
     filepath = get_queue_filepath(storage_dir, dataset)
-    temp_file = filepath + ".tmp"
-    with open(temp_file, "w", encoding="utf-8") as f:
-        json.dump(queue_data, f, indent=2)
-    os.replace(temp_file, filepath)
+    atomic_write_json(filepath, queue_data)
     return True
 
 
@@ -360,12 +358,13 @@ def load_persistent_queue(storage_dir: str, dataset: str) -> dict | None:
     Loads saved work queue state from disk if present.
     """
     filepath = get_queue_filepath(storage_dir, dataset)
-    if os.path.exists(filepath):
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            print(f"Warning: could not load persistent queue from {filepath}: {e}")
+    with get_file_lock(filepath):
+        if os.path.exists(filepath):
+            try:
+                with open(filepath, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception as e:
+                print(f"Warning: could not load persistent queue from {filepath}: {e}")
     return None
 
 

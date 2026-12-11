@@ -15,10 +15,55 @@ Strict Safety Rules:
 import os
 import json
 import shutil
+import threading
 import time
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List
+
+
+_FILE_LOCKS_GUARD = threading.Lock()
+_FILE_LOCKS: Dict[str, threading.RLock] = {}
+
+
+def get_file_lock(filepath: str) -> threading.RLock:
+    """Return a process-wide reentrant lock keyed by normalized path."""
+    norm_path = os.path.abspath(filepath)
+    with _FILE_LOCKS_GUARD:
+        lock = _FILE_LOCKS.get(norm_path)
+        if lock is None:
+            lock = threading.RLock()
+            _FILE_LOCKS[norm_path] = lock
+        return lock
+
+
+def atomic_write_json(filepath: str, data: Any) -> None:
+    """Atomically serialize data to filepath using a per-thread temp file and lock."""
+    parent = os.path.dirname(os.path.abspath(filepath))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    temp_file = f"{filepath}.{os.getpid()}.{threading.get_ident()}.tmp"
+    with get_file_lock(filepath):
+        try:
+            with open(temp_file, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+            # Retry transient Windows/OneDrive file locks briefly before failing.
+            max_attempts = 10
+            for attempt in range(max_attempts):
+                try:
+                    os.replace(temp_file, filepath)
+                    break
+                except PermissionError:
+                    if attempt == max_attempts - 1:
+                        raise
+                    time.sleep(0.02 * (attempt + 1))
+        except Exception:
+            if os.path.exists(temp_file):
+                try:
+                    os.remove(temp_file)
+                except OSError:
+                    pass
+            raise
 
 
 # -----------------------------------------------------------------------------
@@ -183,14 +228,15 @@ class JsonAnnotationStore(AnnotationStore):
 
     def load_annotations(self, dataset: str) -> Dict[str, Any]:
         filepath = self._get_filepath(dataset)
-        if not os.path.exists(filepath):
-            return {}
-        try:
-            with open(filepath, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            print(f"Error loading {filepath}: {e}")
-            return {}
+        with get_file_lock(filepath):
+            if not os.path.exists(filepath):
+                return {}
+            try:
+                with open(filepath, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception as e:
+                print(f"Error loading {filepath}: {e}")
+                return {}
 
     def get_sample_annotation(self, dataset: str, anon_id: str) -> Dict[str, Any]:
         annotations = self.load_annotations(dataset)
@@ -204,46 +250,39 @@ class JsonAnnotationStore(AnnotationStore):
         annotator_id: Optional[str] = None
     ) -> bool:
         """
-        Saves annotations for a single sample atomically and maintains timestamped backups.
+        Saves annotations for a single sample atomically under a per-file lock
+        and maintains timestamped backups.
         """
         filepath = self._get_filepath(dataset)
-        current = self.load_annotations(dataset)
+        with get_file_lock(filepath):
+            current = self.load_annotations(dataset)
 
-        # Merge or update epochs
-        existing_sample = current.get(anon_id, {})
-        existing_epochs = existing_sample.get("epochs", {})
-        merged_epochs = dict(existing_epochs)
-        submitted_epochs = data.get("epochs", {})
-        merged_epochs.update(submitted_epochs)
+            # Merge or update epochs
+            existing_sample = current.get(anon_id, {})
+            existing_epochs = existing_sample.get("epochs", {})
+            merged_epochs = dict(existing_epochs)
+            submitted_epochs = data.get("epochs", {})
+            merged_epochs.update(submitted_epochs)
 
-        current[anon_id] = {
-            "updated_at": datetime.now(timezone.utc).isoformat(),
-            "epochs": merged_epochs
-        }
+            current[anon_id] = {
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+                "epochs": merged_epochs
+            }
 
-        # Backup existing file before write
-        if os.path.exists(filepath):
-            ts = time.time_ns()
-            backup_file = os.path.join(self.backup_dir, f"{dataset}_annotations_{ts}.json")
-            try:
-                shutil.copy2(filepath, backup_file)
-            except Exception as e:
-                print(f"Backup warning: {e}")
-
-        # Atomic write via temp file
-        temp_file = filepath + ".tmp"
-        try:
-            with open(temp_file, "w", encoding="utf-8") as f:
-                json.dump(current, f, indent=2)
-            os.replace(temp_file, filepath)
-        except Exception as e:
-            if os.path.exists(temp_file):
+            # Backup existing file before write
+            if os.path.exists(filepath):
+                ts = time.time_ns()
+                backup_file = os.path.join(self.backup_dir, f"{dataset}_annotations_{ts}.json")
                 try:
-                    os.remove(temp_file)
-                except OSError:
-                    pass
-            raise StorageWriteError(f"Atomic JSON write failed for {filepath}: {e}") from e
-        return True
+                    shutil.copy2(filepath, backup_file)
+                except Exception as e:
+                    print(f"Backup warning: {e}")
+
+            try:
+                atomic_write_json(filepath, current)
+            except Exception as e:
+                raise StorageWriteError(f"Atomic JSON write failed for {filepath}: {e}") from e
+            return True
 
     def ping(self) -> bool:
         """Verifies storage directory is accessible and writable."""

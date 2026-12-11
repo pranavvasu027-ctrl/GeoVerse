@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoVerse — Future Property Price Prediction Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Midnight Executive Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>GeoVerse Future Valuation</h1>
+          <p>Pune Future Property Price Prediction &amp; Transit Intelligence</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="predict" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+          Future Predictor
+        </button>
+        <button class="tab-btn" data-tab="hotspots" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          Growth Hotspots
+        </button>
+        <button class="tab-btn" data-tab="model3" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg>
+          Model 3 Auxiliary Engine
+        </button>
+        <button class="tab-btn" data-tab="benchmark" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Benchmarks &amp; Data
+        </button>
+      </nav>
+
+      <div class="status-pills">
+        <span class="pill pill-model" id="pill-model">Loading model...</span>
+        <span class="pill pill-provenance" id="pill-provenance">Checking data...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="provenance-banner" id="provenance-banner">
+      <div class="provenance-inner">
+        <span class="prov-badge" id="prov-badge">DATA NOTICE</span>
+        <span id="provenance-text">Loading model provenance and chronological holdout metrics...</span>
+      </div>
+    </div>
+
+    <!-- TAB 1: FUTURE PREDICTOR & MAP -->
+    <section class="tab-panel active" id="tab-predict">
+      <div class="layout-predict">
+        <!-- Left Input Column -->
+        <aside class="sidebar-col">
+          <div class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2>Configure Property &amp; Horizon</h2>
+                <span class="subtle">Select a micro-market or click anywhere on the map</span>
+              </div>
+            </div>
+
+            <!-- Forecast Horizon Selector -->
+            <div class="horizon-box">
+              <span class="mini-label">Target Forecast Horizon</span>
+              <div class="horizon-pills" id="horizon-pills">
+                <button type="button" class="horizon-btn" data-horizon="1">+1 Yr</button>
+                <button type="button" class="horizon-btn" data-horizon="3">+3 Yrs</button>
+                <button type="button" class="horizon-btn active" data-horizon="5">+5 Yrs</button>
+                <button type="button" class="horizon-btn" data-horizon="7">+7 Yrs</button>
+              </div>
+            </div>
+
+            <!-- Quick Micro-Market Pills -->
+            <div class="quick-locs" id="quick-locs"></div>
+
+            <form id="predict-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="locality_name">Micro-Market</label>
+                  <select id="locality_name" name="locality_name" class="input"></select>
+                </div>
+                <div class="form-group">
+                  <label for="property_type">Property Type</label>
+                  <select id="property_type" name="property_type" class="input">
+                    <option value="Apartment">Apartment</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Row House">Row House</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row three-col">
+                <div class="form-group">
+                  <label for="area_sqft">Area (sq.ft.)</label>
+                  <input id="area_sqft" name="area_sqft" type="number" min="150" max="30000" value="1100" step="10" class="input" required />
+                </div>
+                <div class="form-group">
+                  <label for="bedrooms">Bedrooms</label>
+                  <input id="bedrooms" name="bedrooms" type="number" min="1" max="12" value="2" class="input" required />
+                </div>
+                <div class="form-group">
+                  <label for="property_age_years">Age (yrs)</label>
+                  <input id="property_age_years" name="property_age_years" type="number" min="0" max="100" value="3" class="input" required />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="year_observed">Base Year</label>
+                  <input id="year_observed" name="year_observed" type="number" min="2019" max="2030" value="2024" class="input" required />
+                </div>
+                <div class="form-group">
+                  <label for="distance_to_metro_km">Metro Override (km)</label>
+                  <input id="distance_to_metro_km" name="distance_to_metro_km" type="number" min="0" max="30" step="0.1" placeholder="Auto (coords)" class="input" />
+                </div>
+              </div>
+
+              <div class="form-section-title">Govt Policy, Statutory &amp; Utility Factors</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="govt_scheme_benefit">Govt Scheme / Zone</label>
+                  <select id="govt_scheme_benefit" name="govt_scheme_benefit" class="input">
+                    <option value="">Auto (Locality Default)</option>
+                    <option value="None">None (Standard Residential)</option>
+                    <option value="Smart_City_Zone">Smart City Zone</option>
+                    <option value="Ring_Road_Corridor">Ring Road Growth Corridor</option>
+                    <option value="PMAY_Affordable">PMAY Affordable Zone</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="rera_registered">MahaRERA Status</label>
+                  <select id="rera_registered" name="rera_registered" class="input">
+                    <option value="1" selected>Registered (Compliant)</option>
+                    <option value="0">Unregistered / Non-RERA</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="water_supply_type">Water Supply Source</label>
+                  <select id="water_supply_type" name="water_supply_type" class="input">
+                    <option value="">Auto (Locality Default)</option>
+                    <option value="PMC_PCMC_Piped">PMC / PCMC Piped</option>
+                    <option value="Mixed_Borewell">Mixed Piped + Borewell</option>
+                    <option value="Tanker_Dependent">Tanker Dependent</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="amenities_tier">Society Amenities Tier</label>
+                  <select id="amenities_tier" name="amenities_tier" class="input">
+                    <option value="Basic">Basic</option>
+                    <option value="Standard" selected>Standard</option>
+                    <option value="Premium_Gated">Premium Gated Township</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="ready_reckoner_psf">Ready Reckoner (₹/sf)</label>
+                  <input id="ready_reckoner_psf" name="ready_reckoner_psf" type="number" min="1000" max="50000" step="50" placeholder="Auto (Govt RR)" class="input" />
+                </div>
+                <div class="form-group">
+                  <label for="rbi_repo_rate_pct">RBI Repo Rate (%)</label>
+                  <input id="rbi_repo_rate_pct" name="rbi_repo_rate_pct" type="number" min="1" max="20" step="0.25" placeholder="Auto (RBI Yr)" class="input" />
+                </div>
+              </div>
+
+              <div class="coord-toggle">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="use-custom-coords" />
+                  Pin exact latitude / longitude on Pune map
+                </label>
+                <div class="form-row" id="coord-fields" style="display: none; margin-top: 10px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="latitude">Latitude</label>
+                    <input id="latitude" name="latitude" type="number" step="0.0001" placeholder="18.5590" class="input" />
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label for="longitude">Longitude</label>
+                    <input id="longitude" name="longitude" type="number" step="0.0001" placeholder="73.7868" class="input" />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="predict-btn">
+                Forecast Future Valuation
+              </button>
+            </form>
+
+            <div class="map-wrapper">
+              <div class="map-legend">
+                <span><i class="dot dot-loc"></i> Localities</span>
+                <span><i class="dot dot-metro"></i> Metro</span>
+                <span><i class="dot dot-it"></i> IT Hubs</span>
+                <span><i class="dot dot-rr"></i> Ring Road</span>
+                <span><i class="dot dot-pin"></i> Target Pin</span>
+              </div>
+              <div id="pune-map" class="pune-map"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Main Analytics Column -->
+        <div class="results-col">
+          <!-- 4-Card KPI Ribbon -->
+          <div class="kpi-ribbon">
+            <div class="kpi-card kpi-future">
+              <span class="eyebrow" id="kpi-future-label">PROJECTED VALUE (+5 YRS · 2029)</span>
+              <div class="kpi-val" id="res-future-horizon">—</div>
+              <div class="kpi-sub" id="res-future-psf">—</div>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow" id="kpi-base-label">CURRENT BASE VALUATION</span>
+              <div class="kpi-val" id="res-price">—</div>
+              <div class="kpi-sub" id="res-psf">—</div>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">PROJECTED APPRECIATION</span>
+              <div class="kpi-val kpi-green" id="res-gain-val">—</div>
+              <div class="kpi-sub" id="res-appreciation">—</div>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">TRANSIT &amp; INFRA INDEX</span>
+              <div class="kpi-val" id="res-transit-score">—</div>
+              <div class="kpi-sub" id="res-infra-sub">—</div>
+            </div>
+          </div>
+
+          <!-- Statutory, Policy & Utility Context Strip -->
+          <div class="card policy-strip" id="policy-context-strip">
+            <div class="policy-cell">
+              <span class="mini-label">Govt Ready Reckoner</span>
+              <strong id="res-rr-psf">—</strong>
+              <span class="subtle" id="res-rr-premium">—</span>
+            </div>
+            <div class="policy-cell">
+              <span class="mini-label">Ring Road / TOD Zone</span>
+              <strong id="res-ring-road">—</strong>
+              <span class="badge badge-neutral" id="res-tod-badge">—</span>
+            </div>
+            <div class="policy-cell">
+              <span class="mini-label">Govt Scheme / Policy</span>
+              <strong id="res-govt-scheme">—</strong>
+              <span class="badge badge-info" id="res-rera-badge">—</span>
+            </div>
+            <div class="policy-cell">
+              <span class="mini-label">Civic Water &amp; Amenities</span>
+              <strong id="res-water-amenities">—</strong>
+              <span class="subtle" id="res-rbi-repo">—</span>
+            </div>
+          </div>
+
+          <!-- Interactive Multi-Year Trajectory SVG Chart -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Multi-Year Future Property Price Trajectory</h3>
+                <span class="subtle" id="chart-subtitle">Includes widening 95% confidence fan across the selected horizon</span>
+              </div>
+              <div class="chart-controls">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggle-metro-overlay" />
+                  Compare with New Metro (0.4 km)
+                </label>
+              </div>
+            </div>
+            <div id="trajectory-chart-wrap" class="trajectory-chart-wrap">
+              <svg id="trajectory-svg" class="trajectory-svg" viewBox="0 0 760 270" preserveAspectRatio="none"></svg>
+              <div id="trajectory-tooltip" class="chart-tooltip" style="display:none;"></div>
+            </div>
+            <div class="year-strip" id="year-strip"></div>
+          </div>
+
+          <!-- Two-Column Insights: Model 3 Transit + TreeSHAP Drivers -->
+          <div class="insights-split">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Model 3 Transit Accessibility</h3>
+                  <span class="subtle" id="res-isochrone">—</span>
+                </div>
+                <span class="badge badge-info" id="res-transport-badge">—</span>
+              </div>
+              <div class="transit-summary">
+                <div>
+                  <span class="mini-label">Nearest Hub</span>
+                  <strong id="res-nearest-station">—</strong>
+                </div>
+                <div>
+                  <span class="mini-label">First-Mile</span>
+                  <strong id="res-first-mile">—</strong>
+                </div>
+                <div>
+                  <span class="mini-label">Mean Travel</span>
+                  <strong id="res-mean-travel">—</strong>
+                </div>
+                <div>
+                  <span class="mini-label">Metro / IT</span>
+                  <strong id="res-metro-it-dist">—</strong>
+                </div>
+              </div>
+              <div id="hub-times-grid" class="hub-times-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Price Drivers (TreeSHAP + Trend)</h3>
+                  <span class="subtle">Impact vs. Pune baseline rate for this floor area</span>
+                </div>
+                <span class="subtle mono" id="res-explain-method">—</span>
+              </div>
+              <div id="shap-drivers" class="drivers-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOLDED WHAT-IF INFRASTRUCTURE & POLICY SIMULATOR -->
+      <div class="card whatif-folded-card" id="whatif-simulator-section">
+        <div class="card-header">
+          <div>
+            <h2>What-If Infrastructure, Policy &amp; Future Scenario Simulator</h2>
+            <p class="subtle">Coupled to your configured property above — compares immediate valuation shift and compounded future wealth impact across Metro TOD, Govt Schemes, MahaRERA, Civic Water, and Amenities.</p>
+          </div>
+          <button class="btn btn-primary" id="run-scenarios-btn" type="button">Simulate Future Impact</button>
+        </div>
+
+        <div class="scenario-controls">
+          <div class="form-group">
+            <label for="sc-metro-km">New Metro Proximity: <span id="sc-metro-val">0.4 km</span></label>
+            <input id="sc-metro-km" type="range" min="0.1" max="8.0" step="0.1" value="0.4" class="range-input" />
+          </div>
+          <div class="form-group">
+            <label for="sc-area-sqft">Expanded Floorplan: <span id="sc-area-val">1,450 sq.ft.</span></label>
+            <input id="sc-area-sqft" type="range" min="500" max="3500" step="50" value="1450" class="range-input" />
+          </div>
+          <div class="form-group">
+            <label for="sc-comm-density">Commercial Corridor Density: <span id="sc-comm-val">90 POIs</span></label>
+            <input id="sc-comm-density" type="range" min="30" max="140" step="5" value="90" class="range-input" />
+          </div>
+          <div class="form-group">
+            <label for="sc-policy-preset">Custom Govt Policy Test</label>
+            <select id="sc-policy-preset" class="input">
+              <option value="Smart_City_Zone" selected>Notify Smart City Zone</option>
+              <option value="Ring_Road_Corridor">PMRDA Ring Road Growth Corridor</option>
+              <option value="PMAY_Affordable">PMAY Affordable Segment Shift</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="scenarios-baseline" class="baseline-strip"></div>
+        <div id="scenarios-grid" class="scenarios-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PUNE GROWTH HOTSPOTS -->
+    <section class="tab-panel" id="tab-hotspots">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Pune Future Appreciation Hotspots</h2>
+            <p class="subtle">Ranks all 10 Pune micro-markets by projected future appreciation, infrastructure score, and Model 3 transit access. Click any locality to inspect it.</p>
+          </div>
+          <div class="hotspot-controls">
+            <select id="hotspot-type" class="input">
+              <option value="Apartment">Apartment (1,100 sq.ft.)</option>
+              <option value="Villa">Villa (2,200 sq.ft.)</option>
+              <option value="Row House">Row House (1,600 sq.ft.)</option>
+            </select>
+            <select id="hotspot-horizon" class="input">
+              <option value="1">+1 Year Horizon</option>
+              <option value="3">+3 Years Horizon</option>
+              <option value="5" selected>+5 Years Horizon</option>
+              <option value="7">+7 Years Horizon</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="hotspot-podium" class="hotspot-podium"></div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="hotspots-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Micro-Market</th>
+                <th>Zone</th>
+                <th>Current Value</th>
+                <th>Current ₹/sq.ft.</th>
+                <th>Projected Future Value</th>
+                <th>Future ₹/sq.ft.</th>
+                <th>Projected Gain</th>
+                <th>CAGR</th>
+                <th>Infra / Transit</th>
+                <th>Policy / RR</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODEL 3 AUXILIARY ENGINE -->
+    <section class="tab-panel" id="tab-model3">
+      <div class="card m3-hero-bar">
+        <div class="m3-hero-left">
+          <span class="eyebrow">AUXILIARY SPATIAL &amp; ROUTING ENGINE · POWERING MODEL 2 TRANSIT FEATURES</span>
+          <h2>Model 3: Pune Multimodal Route Optimizer &amp; Accessibility Engine</h2>
+          <p class="subtle">Bare-metal C++17 A* search, 2D Spatial KD-Tree coordinate snapping, and Held-Karp Bitmask DP multi-stop TSP across 63 Pune &amp; PCMC hubs.</p>
+        </div>
+        <div class="m3-hero-actions">
+          <span class="badge badge-info" id="m3-engine-badge">Loading Engine...</span>
+          <span class="badge badge-neutral" id="m3-weather-badge">Checking Weather...</span>
+          <button type="button" class="btn btn-secondary" id="m3-sync-property-btn">Sync Tab 1 Property</button>
+        </div>
+      </div>
+
+      <div class="layout-predict">
+        <!-- Left Controls Column -->
+        <aside class="sidebar-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Multimodal Route &amp; TSP Planner</h3>
+                <span class="subtle">Select stations or click map for doorstep first-mile</span>
+              </div>
+            </div>
+
+            <form id="m3-route-form">
+              <div class="form-group">
+                <label for="m3-source">From (Origin Hub or Doorstep)</label>
+                <div class="m3-input-with-btn">
+                  <button type="button" class="btn btn-secondary m3-icon-btn" id="m3-gps-btn" title="Use Browser Live GPS">GPS</button>
+                  <select id="m3-source" class="input" required>
+                    <option value="__DOORSTEP__" id="m3-doorstep-option" style="display:none;">Doorstep Origin</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="m3-waypoints-container" class="m3-waypoints-list"></div>
+
+              <div class="m3-via-toolbar">
+                <button type="button" class="btn btn-secondary m3-sm-btn" id="m3-add-stop-btn">+ Add Stop (Via)</button>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="m3-tsp-toggle" checked />
+                  Optimize Stop Order (Held-Karp TSP)
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label for="m3-destination">To (Destination Hub)</label>
+                <select id="m3-destination" class="input" required></select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="m3-preference">Optimize Objective</label>
+                  <select id="m3-preference" class="input">
+                    <option value="cost">Cheapest Fare (₹)</option>
+                    <option value="time" selected>Fastest Time (min)</option>
+                    <option value="eco">Eco-Friendly (Carbon)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <span class="mini-label" style="margin-bottom:4px;">Traffic Simulation</span>
+                  <label class="m3-switch-box">
+                    <input type="checkbox" id="m3-traffic-toggle" />
+                    <span>Rush-Hour Heuristic</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="m3-submit-btn">Find Optimal Multimodal Route</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Accessibility &amp; Isochrone Inspector</h3>
+                <span class="subtle">Computes Model 2 transit score via KD-Tree + A*</span>
+              </div>
+              <span class="badge badge-neutral" id="m3-acc-transport">—</span>
+            </div>
+
+            <div class="m3-acc-controls">
+              <select id="m3-acc-target" class="input"></select>
+              <button type="button" class="btn btn-secondary" id="m3-acc-btn">Inspect</button>
+            </div>
+
+            <div class="transit-summary" style="margin-top: 12px;">
+              <div>
+                <span class="mini-label">Nearest Hub (KD-Tree)</span>
+                <strong id="m3-acc-nearest">—</strong>
+              </div>
+              <div>
+                <span class="mini-label">First-Mile Connector</span>
+                <strong id="m3-acc-firstmile">—</strong>
+              </div>
+              <div>
+                <span class="mini-label">Accessibility Score</span>
+                <strong id="m3-acc-score">—</strong>
+              </div>
+              <div>
+                <span class="mini-label">Mean / Min Hub Time</span>
+                <strong id="m3-acc-times">—</strong>
+              </div>
+            </div>
+            <p class="subtle" id="m3-acc-isochrone" style="margin-top: 8px;">Select a station, micro-market, or click map to inspect regional reachability.</p>
+            <div id="m3-acc-hubs-grid" class="m3-acc-hubs-list"></div>
+          </div>
+        </aside>
+
+        <!-- Right Map, KPIs, Telemetry & Timeline Column -->
+        <div class="results-col">
+          <div class="kpi-ribbon">
+            <div class="kpi-card kpi-future">
+              <span class="eyebrow">TOTAL TRANSIT TIME</span>
+              <div class="kpi-val" id="m3-res-time">—</div>
+              <div class="kpi-sub" id="m3-res-time-sub">Awaiting route computation</div>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">ESTIMATED FARE</span>
+              <div class="kpi-val" id="m3-res-cost">—</div>
+              <div class="kpi-sub" id="m3-res-cost-sub">Objective: —</div>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">CARBON FOOTPRINT</span>
+              <div class="kpi-val kpi-green" id="m3-res-carbon">—</div>
+              <div class="kpi-sub" id="m3-res-stops-sub">—</div>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">C++ ENGINE TELEMETRY</span>
+              <div class="kpi-val" id="m3-res-exec">—</div>
+              <div class="kpi-sub" id="m3-res-telemetry-sub">—</div>
+            </div>
+          </div>
+
+          <div id="m3-banners-wrap" class="m3-banners-wrap"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Pune / PCMC Multimodal Transit Graph (63 Hubs)</h3>
+                <span class="subtle" id="m3-map-hint">Click any location on the map to set Doorstep Origin, Destination, and Accessibility Probe</span>
+              </div>
+              <div class="m3-map-toolbar">
+                <select id="m3-map-click-mode" class="input m3-compact-select">
+                  <option value="route" selected>Map Click: Set Route</option>
+                  <option value="access">Map Click: Inspect Access</option>
+                </select>
+                <button type="button" class="btn btn-secondary m3-sm-btn" id="m3-send-to-tab1-btn">Use Origin in Predictor</button>
+              </div>
+            </div>
+            <div class="map-legend">
+              <span><i class="dot dot-loc"></i> Transit Hubs</span>
+              <span><i class="dot dot-metro"></i> Metro Corridor</span>
+              <span><i class="dot dot-rr"></i> Bus / Auto / Cab</span>
+              <span><i class="dot dot-it"></i> Walk First-Mile</span>
+              <span><i class="dot dot-pin"></i> Doorstep / Endpoint</span>
+            </div>
+            <div id="m3-map" class="m3-map"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Multimodal Itinerary &amp; Commute Simulation</h3>
+                <span class="subtle" id="m3-provenance-label">Provenance: —</span>
+              </div>
+              <div class="m3-sim-controls">
+                <button type="button" class="btn btn-secondary m3-sm-btn" id="m3-sim-start-btn">Simulate Commute</button>
+                <button type="button" class="btn btn-secondary m3-sm-btn" id="m3-sim-stop-btn" style="display:none;">Stop Simulation</button>
+              </div>
+            </div>
+            <div id="m3-sim-progress" class="m3-sim-progress" style="display:none;"></div>
+            <ol id="m3-path-list" class="m3-path-list"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BENCHMARKS & DATA -->
+    <section class="tab-panel" id="tab-benchmark">
+      <!-- Data & Model Readiness Overview Ribbon -->
+      <div class="kpi-ribbon" id="data-overview-ribbon">
+        <div class="kpi-card">
+          <span class="eyebrow">ACTIVE PROPERTY DATASET</span>
+          <div class="kpi-val" id="data-ov-rows">—</div>
+          <div class="kpi-sub" id="data-ov-sub">Loading dataset summary...</div>
+        </div>
+        <div class="kpi-card">
+          <span class="eyebrow">MODEL 2 HOLDOUT ACCURACY</span>
+          <div class="kpi-val" id="data-ov-r2">—</div>
+          <div class="kpi-sub" id="data-ov-acc-sub">Chronological holdout</div>
+        </div>
+        <div class="kpi-card">
+          <span class="eyebrow">MODEL 3 TRANSIT NETWORK</span>
+          <div class="kpi-val" id="data-ov-m3-nodes">—</div>
+          <div class="kpi-sub" id="data-ov-m3-sub">Loading graph stats...</div>
+        </div>
+        <div class="kpi-card">
+          <span class="eyebrow">MODEL 1 LULC BASELINE</span>
+          <div class="kpi-val" id="data-ov-m1-status">Frozen</div>
+          <div class="kpi-sub" id="data-ov-m1-sub">1,340 reference points preserved on disk</div>
+        </div>
+      </div>
+
+      <div class="layout-two">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Chronological Holdout Benchmark</h2>
+              <span class="subtle" id="bench-split-info">—</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="benchmark-table">
+              <thead>
+                <tr>
+                  <th>Model Architecture</th>
+                  <th>R² (Total)</th>
+                  <th>MAPE</th>
+                  <th>MAE (₹)</th>
+                  <th>MAE (₹/sq.ft.)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-heading">Global Model Feature Importance</h3>
+          <div id="global-importances" class="drivers-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Swap in Real Pune Property CSV</h2>
+              <span class="subtle">Validates schema, enriches Model 3 transit features, and retrains live</span>
+            </div>
+          </div>
+          <p class="help-text">
+            Drop in real Pune transaction data with columns:
+            <code>locality_name, year, property_type, area_sqft, bedrooms, property_age_years, price, price_per_sqft</code>
+            (optional: <code>ready_reckoner_psf, govt_scheme_benefit, rera_registered, water_supply_type, amenities_tier</code>).
+          </p>
+
+          <form id="retrain-form" class="upload-box">
+            <input type="file" id="csv-file-input" accept=".csv" class="input" />
+            <div class="upload-actions">
+              <button type="submit" class="btn btn-primary">Upload &amp; Retrain</button>
+              <button type="button" class="btn btn-secondary" id="reset-default-btn">Reset to Built-in Data</button>
+              <button type="button" class="btn btn-secondary" id="download-sample-csv">Download CSV Template</button>
+            </div>
+            <div id="retrain-status" class="retrain-status"></div>
+          </form>
+
+          <h3 class="sub-heading">Micro-Market Baseline Metrics</h3>
+          <div class="table-wrap">
+            <table class="data-table" id="localities-summary-table">
+              <thead>
+                <tr>
+                  <th>Locality</th>
+                  <th>Zone</th>
+                  <th>Avg ₹/sq.ft.</th>
+                  <th>Infra</th>
+                  <th>M3 Transit</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historical Data Matrix & Model 3 Network Directory -->
+      <div class="layout-two">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Historical Price Trajectory by Micro-Market (₹/sq.ft.)</h2>
+              <span class="subtle">Mean observed training rates across years in the active dataset</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="yearly-trends-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Model 3 Transit Hub Directory (63 Nodes)</h2>
+              <span class="subtle" id="m3-dir-subtitle">Filter Pune/PCMC network vertices or launch directly in Model 3</span>
+            </div>
+            <input type="search" id="m3-hub-filter" class="input m3-compact-select" placeholder="Filter hubs..." />
+          </div>
+          <div class="table-wrap m3-dir-scroll">
+            <table class="data-table" id="m3-hubs-directory-table">
+              <thead>
+                <tr>
+                  <th>Hub Name</th>
+                  <th>Latitude</th>
+                  <th>Longitude</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

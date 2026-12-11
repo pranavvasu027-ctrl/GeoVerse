@@ -73,10 +73,17 @@ models/model-1-lulc-urban-growth/reports/backups/
 # Transient migration dry-run execution outputs
 final_dry_run_*.json
 
-# Gold holdout evaluation exports (preserved locally, holdout boundary)
+# Gold holdout evaluation exports & store (preserved locally, holdout boundary)
+models/model-1-lulc-urban-growth/labeling_app/storage/gold_annotations.json
 models/model-1-lulc-urban-growth/labeling_app/exports/gold_annotated_export.csv
 models/model-1-lulc-urban-growth/labeling_app/exports/gold_annotated_export_validation_report.json
 
 # Supabase CLI local temporary session caches
 supabase/.temp/
 supabase/.branches/
+
+# Local archive kits, Model 1 ML extraction caches & deployment build dirs
+*.zip
+models/model-1-lulc-urban-growth/ml/artifacts/
+.netlify/
+netlify-dist/

@@ -5,7 +5,7 @@
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![C++: 17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](https://isocpp.org/)
 
-**GeoVerse AI** is an integrated spatio-temporal intelligence framework targeting the **Pune Metropolitan Region (PMR)**, India. It couples Earth Observation (EO) satellite remote sensing, hedonic/machine-learning property valuation, and multimodal transport accessibility network optimization into a unified modeling pipeline.
+**GeoVerse AI** is an integrated spatio-temporal intelligence framework targeting the **Pune Metropolitan Region (PMR)**, India. Its **active primary deliverable is Pune Property Price Prediction** (Model 2 Property Valuation + interactive web dashboard, powered by Model 3 multimodal transit accessibility features), while Model 1 (Earth Observation LULC) is preserved frozen on disk.
 
 ```text
 Remote Sensing & Spatial Indicators
@@ -97,8 +97,8 @@ To maintain scientific integrity and transparency, the verified status of each m
 
 | Component | Code Implementation | Datasets & Infrastructure | Verification Status | Notes |
 | :--- | :---: | :---: | :---: | :--- |
-| **Model 1: LULC Growth** | Complete (Labeling Tool, Dual Backend Storage, Migration Tooling) | Samples Ready (1,340 pts); 1 Complete, 2 Incomplete T1; Feature Cube Absent | **Partially Ready (Training Blocked)** | Scientific gate remains fail-closed (`BLOCKED` / `DO NOT RUN`) until `pune_G30.zarr` is provisioned and visual interpretation is complete. Storage active on JSON. |
-| **Model 2: Property Valuation** | Complete (Feature Engineering, ML Pipeline, What-If Simulator, REST API) | Real Coordinates + Documented Formulas | **Verified Pipeline (Trained on Documented Synthetic Data)** | Random Forest pipeline with temporal holdout split (train $\le 2023$, test $2024$); interfaces with Model 3 transit travel times. Provenance explicitly labeled. |
+| **Model 1: LULC Growth** | Preserved Frozen (Labeling Tool, Dual Backend Storage, Migration Tooling) | Samples Ready (1,340 pts); Feature Cube Absent | **Frozen / Untouched (Training Blocked)** | Preserved untouched on disk while active development focuses on Property Price Prediction. |
+| **Model 2: Property Valuation** | Complete (Trend-Decomposed Ridge+XGBoost, TreeSHAP, Model 3 Transit Wiring, Real CSV Swap, Web UI & REST API) | Real Coordinates + Model 3 Transit + Documented Formulas (CSV-Swappable) | **Active Primary App (R² = 0.9829, MAPE = 6.98% on 2024 Synthetic Holdout)** | Evaluates Random Forest vs XGBoost vs Trend+XGBoost with chronological split (train $\le 2023$, test $2024$) and Model 3 travel times; supports real CSV retraining. |
 | **Model 3: Smart Root Optimizer** | Complete (C++ Engine + REST Service + Leaflet HUD) | 63 Nodes & Transit Edges Verified | **Verified & Operational** | Solves point-to-point and multi-stop TSP routes; simulated traffic clearly labeled; reproducible C++ build tooling for Windows/Linux. |
 | **Cross-Model Integration** | Complete (Model 2 $\leftrightarrow$ Model 3 accessibility bridge; E2E Test Suite) | Unified Test Fixtures & Health Contracts | **Verified Cross-Model Integration** | Model 2 queries Model 3 transit indicators with graceful offline fallback; unified scenario analysis verified. |
 
@@ -143,11 +143,11 @@ python -m labeling_app.app
 # Open http://127.0.0.1:5050 in your browser
 ```
 
-### Model 2: Property Valuation REST API
+### Model 2: Property Valuation Web Dashboard & REST API (Primary Active App)
 ```bash
 cd models/model-2-property-valuation
 python src/api.py
-# Microservice running on http://127.0.0.1:5001
+# Open http://127.0.0.1:5001 in your browser
 ```
 
 ### Model 3: Multimodal Route Optimizer & UI

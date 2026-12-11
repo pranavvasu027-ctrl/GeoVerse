@@ -945,4 +945,120 @@ def test_active_epoch_save_isolation_and_error_identification(client, tmp_path):
     assert "2020" in err_json["errors"]
     assert any("Epoch 2020: Notes are mandatory when dominant_class is 'ambiguous'." in e for e in err_json["errors"]["2020"]["errors"])
     # Crucial: Epoch 2010 is NOT reported in errors
-    assert "2010" not in err_json["errors"]
+    assert "2010" not in err_json["errors"]
+
+
+def test_concurrent_multi_user_saves_preserve_all_records(tmp_path):
+    """Verify concurrent thread saves from two annotators never lose updates or collide on temp files."""
+    from concurrent.futures import ThreadPoolExecutor
+    from labeling_app.app import app
+    from labeling_app.storage import AnnotationStore
+
+    test_storage = tmp_path / "concurrent_storage"
+    test_storage.mkdir()
+    app.config["STORAGE_DIR"] = str(test_storage)
+
+    def save_one(i):
+        aid = f"T2-{i:04d}"
+        payload = {
+            "epochs": {
+                "1990": {
+                    "status": "done",
+                    "dominant_class": "agriculture",
+                    "dominant_share_3bins": ">=75",
+                    "second_class": "none",
+                    "confidence_1to3": 2,
+                    "imagery_source": "Landsat_context",
+                    "imagery_date": "1991-12-18",
+                    "notes": f"worker_{i}"
+                }
+            }
+        }
+        with app.test_client() as c:
+            res = c.post(f"/api/annotation/t1/{aid}", json=payload)
+            return res.status_code
+
+    ids = list(range(1, 21))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        statuses = list(pool.map(save_one, ids))
+
+    assert all(s == 200 for s in statuses), statuses
+    saved = AnnotationStore(str(test_storage)).load_annotations("t1")
+    assert len(saved) == 20
+    assert all(f"T2-{i:04d}" in saved for i in ids)
+    leftover_tmps = [f.name for f in test_storage.glob("*.tmp")]
+    assert leftover_tmps == []
+
+
+def test_merge_annotation_file_preserves_existing_and_adds_new(tmp_path):
+    """Verify merge_annotation_file merges non-overlapping Gold/T1 JSON safely without overwriting."""
+    from labeling_app.merge_annotations import merge_annotation_file
+    from labeling_app.storage import AnnotationStore
+
+    target_storage = tmp_path / "target_storage"
+    target_storage.mkdir()
+    store = AnnotationStore(str(target_storage))
+    store.save_sample_annotation("gold", "P4-0001", {
+        "epochs": {
+            "1990": {
+                "status": "done",
+                "dominant_class": "agriculture",
+                "dominant_share_3bins": ">=75",
+                "second_class": "none",
+                "confidence_1to3": 2,
+                "imagery_source": "Landsat_context",
+                "imagery_date": "1991-12-18",
+                "notes": "existing_user"
+            }
+        }
+    })
+
+    incoming_file = tmp_path / "friend_gold.json"
+    incoming_file.write_text(json.dumps({
+        "P4-0001": {
+            "epochs": {
+                "1990": {
+                    "status": "done",
+                    "dominant_class": "built_up",
+                    "dominant_share_3bins": ">=75",
+                    "second_class": "none",
+                    "confidence_1to3": 2,
+                    "imagery_source": "Landsat_context",
+                    "imagery_date": "1991-12-18",
+                    "notes": "friend_conflict"
+                },
+                "2000": {
+                    "status": "done",
+                    "dominant_class": "agriculture",
+                    "dominant_share_3bins": ">=75",
+                    "second_class": "none",
+                    "confidence_1to3": 2,
+                    "imagery_source": "Landsat_context",
+                    "imagery_date": "2001-11-03",
+                    "notes": "friend_new_epoch"
+                }
+            }
+        },
+        "P4-0002": {
+            "epochs": {
+                "1990": {
+                    "status": "done",
+                    "dominant_class": "water",
+                    "dominant_share_3bins": ">=75",
+                    "second_class": "none",
+                    "confidence_1to3": 3,
+                    "imagery_source": "GEP_historical",
+                    "imagery_date": "1991-12-18",
+                    "notes": "friend_sample"
+                }
+            }
+        }
+    }), encoding="utf-8")
+
+    stats = merge_annotation_file("gold", str(incoming_file), storage_dir=str(target_storage))
+    assert stats["epochs_added"] == 2
+    assert stats["epochs_skipped_existing"] == 1
+    merged = AnnotationStore(str(target_storage)).load_annotations("gold")
+    assert merged["P4-0001"]["epochs"]["1990"]["notes"] == "existing_user"
+    assert merged["P4-0001"]["epochs"]["2000"]["notes"] == "friend_new_epoch"
+    assert merged["P4-0002"]["epochs"]["1990"]["dominant_class"] == "water"

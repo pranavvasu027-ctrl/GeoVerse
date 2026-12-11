@@ -7,7 +7,7 @@
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
 </head>
 <body>
   <div class="app-container">
@@ -35,7 +35,7 @@
     <!-- MAIN BODY -->
     <div class="main-layout" id="mainLayout">
       <!-- LEFT SIDEBAR: NAVIGATION & SAMPLES -->
-      <aside class="sidebar">
+      <aside class="sidebar" id="leftSidebar">
         <div class="sidebar-header">
           <div class="progress-box">
             <div class="progress-label">
@@ -74,16 +74,31 @@
       <section class="viewer-section" id="viewerSection">
         <div class="viewer-header">
           <div class="sample-metadata">
+            <button type="button" id="toggleLeftSidebarBtn" class="sidebar-toggle-btn active" title="Hide / Show Left Sample Sidebar" aria-label="Toggle Left Sample Sidebar" aria-pressed="true">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2.5" width="14" height="13" rx="2.5"></rect>
+                <line x1="6.5" y1="2.5" x2="6.5" y2="15.5"></line>
+              </svg>
+            </button>
             <span class="badge" id="currentSampleBadge">No sample selected</span>
             <span class="coord-tag" id="currentCoordTag">Lat: --, Lon: --</span>
             <button id="copyCoordBtn" class="btn-icon" title="Copy Coordinates to Clipboard"><i class="fa-solid fa-copy"></i></button>
             <button id="zoomCellBtn" class="btn btn-sm btn-outline" title="Zoom to 30m target cell"><i class="fa-solid fa-compress"></i> Target Cell</button>
             <button id="zoomNeighborhoodBtn" class="btn btn-sm btn-outline" title="Zoom out to 1.5km neighborhood"><i class="fa-solid fa-expand"></i> Neighborhood</button>
           </div>
-          <div class="basemap-toggle">
-            <label><input type="radio" name="layerMode" value="landsat" checked> <i class="fa-solid fa-satellite"></i> Historical Landsat</label>
-            <label><input type="radio" name="layerMode" value="esri"> Modern Satellite Context</label>
-            <label><input type="radio" name="layerMode" value="osm"> Streets Context</label>
+          <div class="viewer-header-right">
+            <div class="basemap-toggle">
+              <label><input type="radio" name="layerMode" value="landsat" checked> <i class="fa-solid fa-satellite"></i> Historical Landsat</label>
+              <label title="Sub-meter December 2020 historical imagery (Epoch 2020 only; log as other_vhr, date 2020-12-16)"><input type="radio" name="layerMode" value="wayback2020"> <i class="fa-solid fa-magnifying-glass"></i> VHR 2020-12-16</label>
+              <label><input type="radio" name="layerMode" value="esri"> Modern Context</label>
+              <label><input type="radio" name="layerMode" value="osm"> Streets</label>
+            </div>
+            <button type="button" id="toggleRightSidebarBtn" class="sidebar-toggle-btn active" title="Hide / Show Right Annotation Sidebar" aria-label="Toggle Right Annotation Sidebar" aria-pressed="true">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2.5" width="14" height="13" rx="2.5"></rect>
+                <line x1="11.5" y1="2.5" x2="11.5" y2="15.5"></line>
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -144,20 +159,33 @@
       </section>
 
       <!-- RIGHT PANEL: ANNOTATION FORM & CHANGE ASSISTANT -->
-      <aside class="annotation-panel">
+      <aside class="annotation-panel" id="rightSidebar">
+        <div class="right-nav-bar">
+          <button type="button" id="prevPointRightBtn" class="btn btn-outline btn-sm nav-prev-btn" title="Previous Point (Alt + Left)">
+            <i class="fa-solid fa-chevron-left"></i> Prev Point
+          </button>
+          <div class="right-point-pill">
+            <strong id="rightPointIdDisplay">--</strong>
+            <span id="rightIndexDisplay">0 / 0</span>
+          </div>
+          <button type="button" id="nextPointRightBtn" class="btn btn-outline btn-sm nav-next-btn" title="Next Point (Alt + Right)">
+            Next Point <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
         <div class="epoch-tabs-container">
-          <span class="tab-label">Target Epoch (Recommended sequence: 2020 &rarr; 2000 &rarr; 2010 &rarr; 1990):</span>
+          <span class="tab-label">Target Epoch (Auto-advance on save: 1990 &rarr; 2000 &rarr; 2010 &rarr; 2020):</span>
           <div class="epoch-tabs">
-            <button class="epoch-tab active" data-epoch="2020">2020</button>
-            <button class="epoch-tab" data-epoch="2000">2000</button>
+            <button class="epoch-tab" data-epoch="2020">2020</button>
             <button class="epoch-tab" data-epoch="2010">2010</button>
-            <button class="epoch-tab" data-epoch="1990">1990</button>
+            <button class="epoch-tab" data-epoch="2000">2000</button>
+            <button class="epoch-tab active" data-epoch="1990">1990</button>
           </div>
         </div>
 
         <div class="form-container">
           <div class="form-section-title">
-            <span id="epochTitleDisplay">Epoch 2020 Annotation</span>
+            <span id="epochTitleDisplay">Epoch 1990 Annotation</span>
             <span id="epochStatusTag" class="status-badge empty">Unsaved</span>
           </div>
 
@@ -165,7 +193,12 @@
             <!-- STATUS -->
             <div class="form-group">
               <label for="statusSelect">Annotation Status <span class="required">*</span></label>
-              <select id="statusSelect" required>
+              <div class="quick-chips" aria-label="Quick status buttons">
+                <button type="button" class="chip-btn quick-select-btn" data-target="statusSelect" data-value="done">Done</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="statusSelect" data-value="unavailable">Unavailable</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="statusSelect" data-value="skipped">Skipped</button>
+              </div>
+              <select id="statusSelect" class="select-synced" required>
                 <option value="done">done (interpreted / labeled)</option>
                 <option value="unavailable">unavailable (no usable imagery within &plusmn;2 yrs)</option>
                 <option value="skipped">skipped (temporarily deferred)</option>
@@ -175,7 +208,17 @@
             <!-- DOMINANT CLASS -->
             <div class="form-group" id="dominantClassGroup">
               <label for="dominantClassSelect">Dominant Class <span class="required">*</span></label>
-              <select id="dominantClassSelect">
+              <div class="quick-chips" id="quickClassGrid" aria-label="Quick dominant class buttons">
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="built_up">Built-Up</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="agriculture">Agriculture</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="natural_vegetation">Vegetation</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="water">Water</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="bare_sparse">Bare/Sparse</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="other">Other</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="uncertain">Uncertain</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="dominantClassSelect" data-value="ambiguous">Ambiguous</button>
+              </div>
+              <select id="dominantClassSelect" class="select-synced">
                 <option value="">-- Select Class --</option>
                 <optgroup label="Definite Core Classes">
                   <option value="built_up">built_up (roofs, paved surfaces, compounds)</option>
@@ -195,7 +238,12 @@
             <!-- DOMINANT SHARE -->
             <div class="form-group" id="shareGroup">
               <label for="shareSelect">Dominant Share in 30m Cell <span class="required">*</span></label>
-              <select id="shareSelect">
+              <div class="quick-chips" aria-label="Quick dominant share buttons">
+                <button type="button" class="chip-btn quick-select-btn" data-target="shareSelect" data-value=">=75">&ge; 75%</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="shareSelect" data-value="50-75">50–75%</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="shareSelect" data-value="<50">&lt; 50%</button>
+              </div>
+              <select id="shareSelect" class="select-synced">
                 <option value=">=75">&ge; 75% coverage</option>
                 <option value="50-75">50% - 75% coverage</option>
                 <option value="<50">&lt; 50% coverage</option>
@@ -205,7 +253,16 @@
             <!-- SECOND CLASS -->
             <div class="form-group" id="secondClassGroup">
               <label for="secondClassSelect">Secondary Class (if present)</label>
-              <select id="secondClassSelect">
+              <div class="quick-chips" aria-label="Quick secondary class buttons">
+                <button type="button" class="chip-btn quick-select-btn" data-target="secondClassSelect" data-value="none">None</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="secondClassSelect" data-value="built_up">Built-Up</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="secondClassSelect" data-value="agriculture">Agriculture</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="secondClassSelect" data-value="natural_vegetation">Vegetation</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="secondClassSelect" data-value="water">Water</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="secondClassSelect" data-value="bare_sparse">Bare/Sparse</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="secondClassSelect" data-value="other">Other</button>
+              </div>
+              <select id="secondClassSelect" class="select-synced">
                 <option value="none">none</option>
                 <option value="built_up">built_up</option>
                 <option value="agriculture">agriculture</option>
@@ -219,7 +276,12 @@
             <!-- CONFIDENCE -->
             <div class="form-group" id="confidenceGroup">
               <label for="confidenceSelect">Interpretation Confidence <span class="required">*</span></label>
-              <select id="confidenceSelect">
+              <div class="quick-chips" aria-label="Quick confidence buttons">
+                <button type="button" class="chip-btn quick-select-btn" data-target="confidenceSelect" data-value="3">3 — Unambiguous</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="confidenceSelect" data-value="2">2 — Likely</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="confidenceSelect" data-value="1">1 — Weak</button>
+              </div>
+              <select id="confidenceSelect" class="select-synced">
                 <option value="3">3 — Unambiguous</option>
                 <option value="2">2 — Likely</option>
                 <option value="1">1 — Weak (Triggers Warning)</option>
@@ -227,33 +289,50 @@
             </div>
 
             <!-- IMAGERY SOURCE & DATE -->
-            <div class="form-row">
-              <div class="form-group col">
-                <label for="imagerySourceSelect">Imagery Source <span class="required">*</span></label>
-                <select id="imagerySourceSelect" required>
-                  <option value="GEP_historical">GEP_historical (Google Earth Pro VHR)</option>
-                  <option value="Landsat_context">Landsat_context (max conf 2)</option>
-                  <option value="Sentinel2_context">Sentinel2_context (post-2015)</option>
-                  <option value="field">field (ground survey)</option>
-                  <option value="other_vhr">other_vhr (aerial / commercial)</option>
-                </select>
+            <div class="form-group">
+              <label for="imagerySourceSelect">Imagery Source <span class="required">*</span></label>
+              <div class="quick-chips" aria-label="Quick imagery source buttons">
+                <button type="button" class="chip-btn quick-select-btn" data-target="imagerySourceSelect" data-value="Landsat_context">Landsat (max 2)</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="imagerySourceSelect" data-value="other_vhr">Other VHR</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="imagerySourceSelect" data-value="Sentinel2_context">Sentinel-2</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="imagerySourceSelect" data-value="GEP_historical">GEP</button>
+                <button type="button" class="chip-btn quick-select-btn" data-target="imagerySourceSelect" data-value="field">Field</button>
               </div>
+              <select id="imagerySourceSelect" class="select-synced" required>
+                <option value="GEP_historical">GEP_historical (Google Earth Pro VHR)</option>
+                <option value="Landsat_context">Landsat_context (max conf 2)</option>
+                <option value="Sentinel2_context">Sentinel2_context (post-2015)</option>
+                <option value="field">field (ground survey)</option>
+                <option value="other_vhr">other_vhr (aerial / commercial)</option>
+              </select>
+            </div>
 
-              <div class="form-group col">
-                <label for="imageryDateInput">Acquisition Date (YYYY-MM-DD) <span class="required">*</span></label>
-                <input type="text" id="imageryDateInput" placeholder="e.g. 2020-03-15" required />
+            <div class="form-group">
+              <label for="imageryDateInput">Acquisition Date (YYYY-MM-DD) <span class="required">*</span></label>
+              <div class="date-input-row">
+                <input type="text" id="imageryDateInput" placeholder="e.g. 2020-12-16" required />
+                <button type="button" class="chip-btn quick-date-btn" data-date-mode="landsat" title="Use active epoch Landsat acquisition date">Landsat Date</button>
+                <button type="button" class="chip-btn quick-date-btn" data-date-mode="vhr2020" title="Use 2020-12-16 Esri Wayback VHR date">2020-12-16</button>
               </div>
             </div>
 
             <!-- NOTES -->
             <div class="form-group">
               <label for="notesInput">Notes / Rationale</label>
-              <textarea id="notesInput" rows="2" placeholder="Mandatory if 'other' class selected; document visible morphology..."></textarea>
+              <div class="quick-chips" id="quickTagGrid" aria-label="Quick growth constraint tags">
+                <button type="button" class="chip-btn quick-tag-btn" data-tag="[construction]">+ Construction</button>
+                <button type="button" class="chip-btn quick-tag-btn" data-tag="[road_fringe]">+ Road/Fringe</button>
+                <button type="button" class="chip-btn quick-tag-btn" data-tag="[dense_urban]">+ Dense Urban</button>
+                <button type="button" class="chip-btn quick-tag-btn" data-tag="[protected_buffer]">+ Hill/Water Buffer</button>
+                <button type="button" class="chip-btn quick-tag-btn" data-tag="[isolated_shed]">+ Isolated Shed</button>
+              </div>
+              <textarea id="notesInput" rows="2" placeholder="Mandatory if 'other' or 'ambiguous' selected; click tags above or type notes..."></textarea>
             </div>
 
             <!-- ACTIONS -->
             <div class="form-actions">
               <button type="submit" id="saveBtn" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Annotation (Ctrl+S)</button>
+              <button type="button" id="saveCopyAllBtn" class="btn btn-secondary" title="Saves this epoch and copies the same label to any still-unlabeled epochs on this sample using each epoch's Landsat date"><i class="fa-solid fa-clone"></i> Save &amp; Apply Unchanged to Empty Epochs</button>
             </div>
             <div id="validationFeedback" class="feedback-box"></div>
           </form>
@@ -299,6 +378,6 @@
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=14"></script>
 </body>
 </html>

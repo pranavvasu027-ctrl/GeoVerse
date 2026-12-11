@@ -1,7 +1,7 @@
 let currentDataset = 't1';
 let currentSamples = [];
 let currentIndex = 0;
-let currentEpoch = 2020;
+let currentEpoch = 1990;
 let currentSampleData = { epochs: {} };
 let unsavedChanges = false;
 let verifiedImageryConfig = {};
@@ -12,6 +12,13 @@ const map = L.map('map').setView([18.5204, 73.8567], 12);
 
 const esriLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
   attribution: 'Tiles &copy; Esri &mdash; Modern Context',
+  maxNativeZoom: 17,
+  maxZoom: 19
+});
+
+const wayback2020Layer = L.tileLayer('https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/{z}/{y}/{x}', {
+  attribution: 'Esri World Imagery Wayback (2020-12-16)',
+  maxNativeZoom: 17,
   maxZoom: 19
 });
 
@@ -27,8 +34,11 @@ let markerLayer = null;
 
 // Multi-Epoch Maps
 let subMaps = {};
+let subPolygons = {};
+let multiEpochZoom = 14;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initSidebarToggles();
   await fetchImageryConfig();
   setupEventListeners();
   loadDataset(currentDataset);
@@ -57,13 +67,7 @@ function setupEventListeners() {
   // Epoch tabs
   document.querySelectorAll('.epoch-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      const targetEp = parseInt(tab.dataset.epoch);
-      if (targetEp === currentEpoch) return;
-      document.querySelectorAll('.epoch-tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      currentEpoch = targetEp;
-      updateFormView();
-      updateMapHistoricalLayer();
+      selectEpoch(parseInt(tab.dataset.epoch));
     });
   });
 
@@ -78,45 +82,122 @@ function setupEventListeners() {
   document.getElementById('zoomCellBtn').addEventListener('click', zoomToCell);
   document.getElementById('zoomNeighborhoodBtn').addEventListener('click', zoomToNeighborhood);
 
-  // Navigation
-  document.getElementById('prevSampleBtn').addEventListener('click', () => navigateSample(-1));
-  document.getElementById('nextSampleBtn').addEventListener('click', () => navigateSample(1));
+  // Navigation (left sidebar + right annotation panel)
+  document.querySelectorAll('.nav-prev-btn').forEach(btn => btn.addEventListener('click', () => navigateSample(-1)));
+  document.querySelectorAll('.nav-next-btn').forEach(btn => btn.addEventListener('click', () => navigateSample(1)));
 
   // Search filter
-  document.getElementById('searchIdInput').addEventListener('input', renderSampleList);
-  document.getElementById('statusFilter').addEventListener('change', renderSampleList);
+  const onFilterChange = () => { renderSampleList(); updateNavigationUI(); };
+  document.getElementById('searchIdInput').addEventListener('input', onFilterChange);
+  document.getElementById('statusFilter').addEventListener('change', onFilterChange);
 
-  // Copy coordinates
-  document.getElementById('copyCoordBtn').addEventListener('click', () => {
+  // Copy coordinates (supports non-HTTPS LAN browsers gracefully)
+  document.getElementById('copyCoordBtn').addEventListener('click', async () => {
     const sample = currentSamples[currentIndex];
-    if (sample) {
-      navigator.clipboard.writeText(`${sample.lat}, ${sample.lon}`);
-      showFeedback('Coordinates copied for Google Earth Pro!', 'success');
-    }
+    if (!sample) return;
+    const coords = `${sample.lat}, ${sample.lon}`;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(coords);
+        showFeedback('Coordinates copied for Google Earth Pro!', 'success');
+        return;
+      }
+    } catch (_) {}
+    showFeedback(`Coordinates: ${coords}`, 'success');
   });
 
   // Form submission
   document.getElementById('annotationForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    saveCurrentEpoch();
+    saveCurrentEpoch(false);
   });
 
-  // Keyboard shortcut: Ctrl + S to save
+  document.getElementById('saveCopyAllBtn').addEventListener('click', () => {
+    saveCurrentEpoch(true);
+  });
+
+  // Keyboard shortcuts: Ctrl + S to save, Alt + Left/Right for Prev/Next Point
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      saveCurrentEpoch();
+      saveCurrentEpoch(false);
+    } else if (e.altKey && e.key === 'ArrowLeft') {
+      e.preventDefault();
+      navigateSample(-1);
+    } else if (e.altKey && e.key === 'ArrowRight') {
+      e.preventDefault();
+      navigateSample(1);
     }
   });
 
+  // Unified 1-click chip handler for all synced select fields
+  document.querySelectorAll('.quick-select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const val = btn.dataset.value;
+      const selectEl = document.getElementById(targetId);
+      if (!selectEl) return;
+      selectEl.value = val;
+      selectEl.dispatchEvent(new Event('change'));
+      if (targetId === 'imagerySourceSelect') {
+        const imgInfo = verifiedImageryConfig[currentEpoch];
+        if (val === 'Landsat_context') {
+          if (parseInt(document.getElementById('confidenceSelect').value) > 2) {
+            document.getElementById('confidenceSelect').value = '2';
+          }
+          if (imgInfo) document.getElementById('imageryDateInput').value = imgInfo.acquisition_date;
+        } else if (val === 'other_vhr' && currentEpoch === 2020) {
+          document.getElementById('imageryDateInput').value = '2020-12-16';
+        }
+      }
+      syncQuickChipHighlights();
+      markFormUnsaved();
+    });
+  });
+
+  // Quick 1-click acquisition date presets
+  document.querySelectorAll('.quick-date-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.dateMode;
+      const dateEl = document.getElementById('imageryDateInput');
+      if (mode === 'vhr2020') {
+        dateEl.value = '2020-12-16';
+      } else {
+        const imgInfo = verifiedImageryConfig[currentEpoch];
+        dateEl.value = imgInfo ? imgInfo.acquisition_date : `${currentEpoch}-03-15`;
+      }
+      syncQuickChipHighlights();
+      markFormUnsaved();
+    });
+  });
+
+  // Quick 1-click constraint tags appended to Notes / Rationale
+  document.querySelectorAll('.quick-tag-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tag;
+      const notesEl = document.getElementById('notesInput');
+      const tokens = notesEl.value.trim() ? notesEl.value.trim().split(/\s+/) : [];
+      const idx = tokens.indexOf(tag);
+      if (idx >= 0) {
+        tokens.splice(idx, 1);
+      } else {
+        tokens.push(tag);
+      }
+      notesEl.value = tokens.join(' ');
+      syncQuickChipHighlights();
+      markFormUnsaved();
+    });
+  });
+
+  document.querySelectorAll('#annotationForm select').forEach(sel => {
+    sel.addEventListener('change', syncQuickChipHighlights);
+  });
+  document.getElementById('imageryDateInput').addEventListener('input', syncQuickChipHighlights);
+  document.getElementById('notesInput').addEventListener('input', syncQuickChipHighlights);
+
   // Track unsaved changes on input
   document.querySelectorAll('#annotationForm input, #annotationForm select, #annotationForm textarea').forEach(el => {
-    el.addEventListener('input', () => {
-      unsavedChanges = true;
-      const statusBadge = document.getElementById('epochStatusTag');
-      statusBadge.textContent = 'Unsaved Changes';
-      statusBadge.className = 'status-badge unsaved';
-    });
+    el.addEventListener('input', markFormUnsaved);
   });
 
   // Dynamic status field adjustments
@@ -140,6 +221,63 @@ function setupEventListeners() {
   document.getElementById('closeQcModalBtn').addEventListener('click', closeQcModal);
 }
 
+const SIDEBAR_CONFIG = {
+  left: { btnId: 'toggleLeftSidebarBtn', className: 'hide-left', storageKey: 'geoverse_hide_left' },
+  right: { btnId: 'toggleRightSidebarBtn', className: 'hide-right', storageKey: 'geoverse_hide_right' }
+};
+
+function refreshMapLayouts() {
+  const invalidateAll = () => {
+    map.invalidateSize({ animate: false });
+    if (isMultiEpochView) {
+      [1990, 2000, 2010, 2020].forEach(ep => {
+        if (subMaps[ep]) subMaps[ep].invalidateSize({ animate: false });
+      });
+    }
+  };
+  requestAnimationFrame(invalidateAll);
+  setTimeout(invalidateAll, 60);
+}
+
+function setSidebarCollapsed(side, collapsed, persist = true) {
+  const cfg = SIDEBAR_CONFIG[side];
+  const layout = document.getElementById('mainLayout');
+  const btn = document.getElementById(cfg.btnId);
+  if (!cfg || !layout || !btn) return;
+
+  layout.classList.toggle(cfg.className, collapsed);
+  btn.classList.toggle('active', !collapsed);
+  btn.setAttribute('aria-pressed', String(!collapsed));
+
+  if (persist) {
+    try {
+      localStorage.setItem(cfg.storageKey, collapsed ? '1' : '0');
+    } catch (_) {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+  refreshMapLayouts();
+}
+
+function initSidebarToggles() {
+  Object.entries(SIDEBAR_CONFIG).forEach(([side, cfg]) => {
+    const btn = document.getElementById(cfg.btnId);
+    if (!btn) return;
+    let initialCollapsed = false;
+    try {
+      initialCollapsed = localStorage.getItem(cfg.storageKey) === '1';
+    } catch (_) {
+      initialCollapsed = false;
+    }
+    setSidebarCollapsed(side, initialCollapsed, false);
+    btn.addEventListener('click', () => {
+      const layout = document.getElementById('mainLayout');
+      const currentlyCollapsed = layout && layout.classList.contains(cfg.className);
+      setSidebarCollapsed(side, !currentlyCollapsed, true);
+    });
+  });
+}
+
 async function loadDataset(dataset) {
   try {
     const res = await fetch(`/api/manifest?dataset=${dataset}`);
@@ -157,17 +295,65 @@ async function loadDataset(dataset) {
   }
 }
 
-function renderSampleList() {
-  const listEl = document.getElementById('sampleList');
-  listEl.innerHTML = '';
-
-  const searchVal = document.getElementById('searchIdInput').value.toLowerCase();
-  const filterVal = document.getElementById('statusFilter').value;
+function getFilteredIndices() {
+  const searchVal = (document.getElementById('searchIdInput')?.value || '').trim().toLowerCase();
+  const filterVal = document.getElementById('statusFilter')?.value || 'all';
+  const indices = [];
 
   currentSamples.forEach((s, idx) => {
     if (searchVal && !s.anon_id.toLowerCase().includes(searchVal)) return;
-    if (filterVal !== 'all' && s.status !== filterVal) return;
+    if (filterVal === 'double') {
+      if (!s.is_double_interpretation) return;
+    } else if (filterVal === 'perimeter') {
+      if (s.inside_primary_landsat) return;
+    } else if (filterVal !== 'all' && s.status !== filterVal) {
+      return;
+    }
+    indices.push(idx);
+  });
+  return indices;
+}
 
+function getAdjacentSampleIndex(step) {
+  const indices = getFilteredIndices();
+  if (indices.length === 0) return -1;
+  const pos = indices.indexOf(currentIndex);
+  if (pos !== -1) {
+    const targetPos = pos + step;
+    return (targetPos >= 0 && targetPos < indices.length) ? indices[targetPos] : -1;
+  }
+  if (step > 0) {
+    const nextMatch = indices.find(i => i > currentIndex);
+    return nextMatch !== undefined ? nextMatch : indices[0];
+  }
+  const prevMatches = indices.filter(i => i < currentIndex);
+  return prevMatches.length > 0 ? prevMatches[prevMatches.length - 1] : indices[indices.length - 1];
+}
+
+function updateNavigationUI() {
+  const sample = currentSamples[currentIndex];
+  const countText = currentSamples.length > 0 ? `${currentIndex + 1} / ${currentSamples.length}` : '0 / 0';
+  const leftDisplay = document.getElementById('currentIndexDisplay');
+  const rightId = document.getElementById('rightPointIdDisplay');
+  const rightDisplay = document.getElementById('rightIndexDisplay');
+
+  if (leftDisplay) leftDisplay.textContent = countText;
+  if (rightId) rightId.textContent = sample ? sample.anon_id : '--';
+  if (rightDisplay) rightDisplay.textContent = countText;
+
+  const hasPrev = getAdjacentSampleIndex(-1) !== -1;
+  const hasNext = getAdjacentSampleIndex(1) !== -1;
+  document.querySelectorAll('.nav-prev-btn').forEach(btn => { btn.disabled = !hasPrev; });
+  document.querySelectorAll('.nav-next-btn').forEach(btn => { btn.disabled = !hasNext; });
+}
+
+function renderSampleList() {
+  const listEl = document.getElementById('sampleList');
+  listEl.innerHTML = '';
+  const indices = getFilteredIndices();
+
+  indices.forEach(idx => {
+    const s = currentSamples[idx];
     const item = document.createElement('div');
     item.className = `sample-item ${idx === currentIndex ? 'active' : ''}`;
     item.innerHTML = `
@@ -180,17 +366,21 @@ function renderSampleList() {
     });
     listEl.appendChild(item);
   });
+
+  const activeEl = listEl.querySelector('.sample-item.active');
+  if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
 }
 
 async function selectSample(idx) {
   if (idx < 0 || idx >= currentSamples.length) return;
   currentIndex = idx;
   unsavedChanges = false;
+  selectEpoch(1990, false);
   const sample = currentSamples[currentIndex];
 
   document.getElementById('currentSampleBadge').textContent = sample.anon_id;
   document.getElementById('currentCoordTag').textContent = `Lat: ${sample.lat.toFixed(5)}, Lon: ${sample.lon.toFixed(5)}`;
-  document.getElementById('currentIndexDisplay').textContent = `${currentIndex + 1} / ${currentSamples.length}`;
+  updateNavigationUI();
 
   // Update Main Map Marker and Target Cell
   if (markerLayer) map.removeLayer(markerLayer);
@@ -235,17 +425,21 @@ async function selectSample(idx) {
 }
 
 function zoomToCell() {
+  multiEpochZoom = 17;
   if (polygonLayer) {
-    map.fitBounds(polygonLayer.getBounds(), { maxZoom: 18, padding: [60, 60] });
+    map.fitBounds(polygonLayer.getBounds(), { maxZoom: 17, padding: [60, 60] });
   } else {
     const sample = currentSamples[currentIndex];
-    if (sample) map.setView([sample.lat, sample.lon], 18);
+    if (sample) map.setView([sample.lat, sample.lon], 17);
   }
+  if (isMultiEpochView) updateMultiEpochSubmaps();
 }
 
 function zoomToNeighborhood() {
+  multiEpochZoom = 14;
   const sample = currentSamples[currentIndex];
-  if (sample) map.setView([sample.lat, sample.lon], 15);
+  if (sample) map.setView([sample.lat, sample.lon], 14);
+  if (isMultiEpochView) updateMultiEpochSubmaps();
 }
 
 function updateMapHistoricalLayer() {
@@ -259,16 +453,38 @@ function updateMapHistoricalLayer() {
   if (mode === 'landsat') {
     const imgInfo = verifiedImageryConfig[currentEpoch];
     if (imgInfo && imgInfo.tile_url) {
-      landsatLayer = L.tileLayer(imgInfo.tile_url, { maxZoom: 18, attribution: 'USGS/NASA Landsat' }).addTo(map);
+      landsatLayer = L.tileLayer(imgInfo.tile_url, {
+        maxNativeZoom: 14,
+        maxZoom: 18,
+        className: 'landsat-crisp-tile',
+        attribution: 'USGS/NASA Landsat'
+      }).addTo(map);
       pill.className = 'historical-pill verified';
       pillText.innerHTML = `<strong>Verified ${imgInfo.sensor}:</strong> ${imgInfo.acquisition_date}`;
       pill.style.display = 'flex';
+      syncImageryMetadataForLayer('landsat', imgInfo);
     } else {
       currentBaseLayer = osmLayer.addTo(map);
       pill.className = 'historical-pill context';
       pillText.innerHTML = `Historical Landsat not mapped for ${currentEpoch}`;
       pill.style.display = 'flex';
     }
+  } else if (mode === 'wayback2020') {
+    if (currentEpoch !== 2020) {
+      if (unsavedChanges && !confirm('VHR 2020-12-16 is valid for Epoch 2020 only. Discard unsaved edits and switch to Epoch 2020?')) {
+        const landsatRadio = document.querySelector('input[name="layerMode"][value="landsat"]');
+        if (landsatRadio) landsatRadio.checked = true;
+        return updateMapHistoricalLayer();
+      }
+      selectEpoch(2020);
+      return;
+    }
+    if (isMultiEpochView) toggleMultiEpochView();
+    currentBaseLayer = wayback2020Layer.addTo(map);
+    pill.className = 'historical-pill verified';
+    pillText.innerHTML = '<strong>Historical VHR (2020-12-16):</strong> Sub-meter Epoch 2020 (auto-filled other_vhr)';
+    pill.style.display = 'flex';
+    syncImageryMetadataForLayer('wayback2020', null);
   } else if (mode === 'esri') {
     currentBaseLayer = esriLayer.addTo(map);
     pill.className = 'historical-pill context';
@@ -285,16 +501,34 @@ function updateMapHistoricalLayer() {
   if (markerLayer) markerLayer.bringToFront();
 }
 
+function getPreviousSavedEpochFallback(targetEpoch, epochsMap) {
+  if (!epochsMap) return null;
+  const earlierEpochs = [1990, 2000, 2010, 2020].filter(ep => ep < targetEpoch).reverse();
+  for (const prevEp of earlierEpochs) {
+    const prevData = epochsMap[String(prevEp)];
+    if (prevData && prevData.status === 'done' && prevData.dominant_class) {
+      return { epoch: prevEp, data: prevData };
+    }
+  }
+  return null;
+}
+
 function updateFormView() {
   document.getElementById('epochTitleDisplay').textContent = `Epoch ${currentEpoch} Annotation`;
   const epKey = String(currentEpoch);
   const data = (currentSampleData.epochs && currentSampleData.epochs[epKey]) || {};
+  const isSaved = Boolean(data.status);
+  const fallback = isSaved ? null : getPreviousSavedEpochFallback(currentEpoch, currentSampleData.epochs);
+  const seed = isSaved ? data : (fallback ? fallback.data : {});
   const imgInfo = verifiedImageryConfig[currentEpoch];
 
   const statusBadge = document.getElementById('epochStatusTag');
-  if (data.status) {
+  if (isSaved) {
     statusBadge.textContent = `Status: ${data.status}`;
     statusBadge.className = 'status-badge saved';
+  } else if (fallback) {
+    statusBadge.textContent = `Defaulted from ${fallback.epoch} (Unsaved)`;
+    statusBadge.className = 'status-badge unsaved';
   } else {
     statusBadge.textContent = 'Unsaved';
     statusBadge.className = 'status-badge empty';
@@ -303,16 +537,30 @@ function updateFormView() {
   document.getElementById('statusSelect').value = data.status || 'done';
   document.getElementById('statusSelect').dispatchEvent(new Event('change'));
 
-  document.getElementById('dominantClassSelect').value = data.dominant_class || '';
-  document.getElementById('shareSelect').value = data.dominant_share_3bins || '>=75';
-  document.getElementById('secondClassSelect').value = data.second_class || 'none';
-  document.getElementById('confidenceSelect').value = data.confidence_1to3 || '3';
-  
-  // Set default imagery source & date from verified Landsat if not already populated
-  document.getElementById('imagerySourceSelect').value = data.imagery_source || (imgInfo ? 'Landsat_context' : 'GEP_historical');
-  document.getElementById('imageryDateInput').value = data.imagery_date || (imgInfo ? imgInfo.acquisition_date : `${currentEpoch}-03-15`);
-  document.getElementById('notesInput').value = data.notes || '';
+  document.getElementById('dominantClassSelect').value = seed.dominant_class || '';
+  document.getElementById('shareSelect').value = seed.dominant_share_3bins || '>=75';
+  document.getElementById('secondClassSelect').value = seed.second_class || 'none';
 
+  const activeMode = document.querySelector('input[name="layerMode"]:checked');
+  const isWayback2020 = (currentEpoch === 2020 && activeMode && activeMode.value === 'wayback2020');
+  const defaultSource = data.imagery_source || (isWayback2020 ? 'other_vhr' : (seed.imagery_source || (imgInfo ? 'Landsat_context' : 'GEP_historical')));
+  const defaultDate = data.imagery_date || (isWayback2020 ? '2020-12-16' : (imgInfo ? imgInfo.acquisition_date : `${currentEpoch}-03-15`));
+  let defaultConf = data.confidence_1to3;
+  if (!defaultConf) {
+    if (seed.confidence_1to3) {
+      const prevConf = parseInt(seed.confidence_1to3) || 2;
+      defaultConf = defaultSource === 'Landsat_context' ? Math.min(prevConf, 2) : prevConf;
+    } else {
+      defaultConf = defaultSource === 'Landsat_context' ? '2' : '3';
+    }
+  }
+
+  document.getElementById('confidenceSelect').value = String(defaultConf);
+  document.getElementById('imagerySourceSelect').value = defaultSource;
+  document.getElementById('imageryDateInput').value = defaultDate;
+  document.getElementById('notesInput').value = seed.notes || '';
+
+  syncQuickChipHighlights();
   hideFeedback();
 }
 
@@ -356,7 +604,59 @@ function updateTrajectoryAssistant() {
   }
 }
 
-async function saveCurrentEpoch() {
+function markFormUnsaved() {
+  unsavedChanges = true;
+  const statusBadge = document.getElementById('epochStatusTag');
+  statusBadge.textContent = 'Unsaved Changes';
+  statusBadge.className = 'status-badge unsaved';
+}
+
+function syncQuickChipHighlights() {
+  document.querySelectorAll('.quick-select-btn').forEach(btn => {
+    const selectEl = document.getElementById(btn.dataset.target);
+    btn.classList.toggle('active', Boolean(selectEl) && selectEl.value === btn.dataset.value);
+  });
+  const dateVal = document.getElementById('imageryDateInput').value.trim();
+  const imgInfo = verifiedImageryConfig[currentEpoch];
+  const landsatDate = imgInfo ? imgInfo.acquisition_date : '';
+  document.querySelectorAll('.quick-date-btn').forEach(btn => {
+    const isVhrBtn = btn.dataset.dateMode === 'vhr2020';
+    if (isVhrBtn) {
+      btn.style.display = (currentEpoch === 2020) ? 'inline-block' : 'none';
+      btn.classList.toggle('active', dateVal === '2020-12-16');
+    } else {
+      btn.classList.toggle('active', Boolean(landsatDate) && dateVal === landsatDate);
+    }
+  });
+  const notesVal = document.getElementById('notesInput').value;
+  document.querySelectorAll('.quick-tag-btn').forEach(btn => {
+    btn.classList.toggle('active', notesVal.includes(btn.dataset.tag));
+  });
+}
+
+function syncImageryMetadataForLayer(layerMode, imgInfo) {
+  const existing = (currentSampleData.epochs && currentSampleData.epochs[String(currentEpoch)]) || {};
+  if (existing.status) return;
+  const srcEl = document.getElementById('imagerySourceSelect');
+  const dateEl = document.getElementById('imageryDateInput');
+  const confEl = document.getElementById('confidenceSelect');
+  if (layerMode === 'wayback2020' && currentEpoch === 2020) {
+    if (srcEl.value === 'Landsat_context' || srcEl.value === 'other_vhr') {
+      srcEl.value = 'other_vhr';
+      dateEl.value = '2020-12-16';
+      confEl.value = '3';
+    }
+  } else if (layerMode === 'landsat' && imgInfo) {
+    if (srcEl.value === 'other_vhr' && dateEl.value === '2020-12-16') {
+      srcEl.value = 'Landsat_context';
+      dateEl.value = imgInfo.acquisition_date;
+      if (parseInt(confEl.value) > 2) confEl.value = '2';
+    }
+  }
+  syncQuickChipHighlights();
+}
+
+async function saveCurrentEpoch(copyToEmptyEpochs = false) {
   const sample = currentSamples[currentIndex];
   if (!sample) return;
 
@@ -370,7 +670,6 @@ async function saveCurrentEpoch() {
   const imgDate = document.getElementById('imageryDateInput').value.trim();
   const notes = document.getElementById('notesInput').value.trim();
 
-  // Client-side pre-validation: scoped strictly to the active epoch being saved
   if (status === 'done') {
     if (!domClass) {
       showFeedback(`Epoch ${currentEpoch}: Please select a Dominant Class before saving.`, 'error');
@@ -382,7 +681,6 @@ async function saveCurrentEpoch() {
       document.getElementById('confidenceSelect').focus();
       return;
     }
-    // Protocol rule: notes are mandatory for 'other' and 'ambiguous' only; 'uncertain' does not require notes
     if ((domClass === 'other' || domClass === 'ambiguous') && !notes) {
       showFeedback(`Epoch ${currentEpoch}: Notes are mandatory when dominant_class is '${domClass}'.`, 'error');
       document.getElementById('notesInput').focus();
@@ -411,12 +709,28 @@ async function saveCurrentEpoch() {
     notes: notes
   };
 
-  // Consistent save request: submit specifically the active epoch being validated & saved
-  const savePayload = {
-    epochs: {
-      [epKey]: payload
-    }
-  };
+  const epochsToSave = { [epKey]: payload };
+  if (copyToEmptyEpochs && status === 'done') {
+    [1990, 2000, 2010, 2020].forEach(ep => {
+      const k = String(ep);
+      if (ep === currentEpoch) return;
+      const existing = (currentSampleData.epochs && currentSampleData.epochs[k]) || {};
+      if (existing.status === 'done' || existing.status === 'unavailable') return;
+      const epImg = verifiedImageryConfig[ep];
+      epochsToSave[k] = {
+        status: 'done',
+        dominant_class: domClass,
+        dominant_share_3bins: share,
+        second_class: secondClass,
+        confidence_1to3: Math.min(conf, 2),
+        imagery_source: epImg ? 'Landsat_context' : 'GEP_historical',
+        imagery_date: epImg ? epImg.acquisition_date : `${ep}-03-15`,
+        notes: notes
+      };
+    });
+  }
+
+  const savePayload = { epochs: epochsToSave };
 
   try {
     const res = await fetch(`/api/annotation/${currentDataset}/${sample.anon_id}`, {
@@ -455,8 +769,16 @@ async function saveCurrentEpoch() {
     }
 
     unsavedChanges = false;
-    showFeedback(`Epoch ${currentEpoch} saved successfully!`, 'success');
-    updateFormView();
+    const savedEpoch = currentEpoch;
+    const savedCount = Object.keys(epochsToSave).length;
+    const nextEpoch = (!copyToEmptyEpochs) ? NEXT_EPOCH_CHAIN[savedEpoch] : null;
+    if (nextEpoch) {
+      selectEpoch(nextEpoch);
+      showFeedback(`Epoch ${savedEpoch} saved! Opened Epoch ${nextEpoch}.`, 'success');
+    } else {
+      updateFormView();
+      showFeedback(savedCount > 1 ? `Saved ${savedCount} epochs (${Object.keys(epochsToSave).join(', ')})!` : `Epoch ${savedEpoch} saved successfully!`, 'success');
+    }
     updateTrajectoryAssistant();
 
     const doneEpochs = Object.values(currentSampleData.epochs).filter(e => e.status === 'done' || e.status === 'unavailable').length;
@@ -465,6 +787,7 @@ async function saveCurrentEpoch() {
 
     updateProgressStats();
     renderSampleList();
+    updateNavigationUI();
 
   } catch (err) {
     console.error('Save failed:', err);
@@ -472,10 +795,29 @@ async function saveCurrentEpoch() {
   }
 }
 
+const NEXT_EPOCH_CHAIN = { 1990: 2000, 2000: 2010, 2010: 2020 };
+
+function selectEpoch(targetEp, refresh = true) {
+  if (!targetEp || (refresh && targetEp === currentEpoch)) return;
+  document.querySelectorAll('.epoch-tab').forEach(t => {
+    t.classList.toggle('active', parseInt(t.dataset.epoch) === targetEp);
+  });
+  currentEpoch = targetEp;
+  const activeMode = document.querySelector('input[name="layerMode"]:checked');
+  if (targetEp !== 2020 && activeMode && activeMode.value === 'wayback2020') {
+    const landsatRadio = document.querySelector('input[name="layerMode"][value="landsat"]');
+    if (landsatRadio) landsatRadio.checked = true;
+  }
+  if (refresh) {
+    updateFormView();
+    updateMapHistoricalLayer();
+  }
+}
+
 function navigateSample(step) {
   if (unsavedChanges && !confirm('You have unsaved changes. Discard and navigate?')) return;
-  const nextIdx = currentIndex + step;
-  if (nextIdx >= 0 && nextIdx < currentSamples.length) {
+  const nextIdx = getAdjacentSampleIndex(step);
+  if (nextIdx !== -1) {
     selectSample(nextIdx);
   }
 }
@@ -511,29 +853,41 @@ function toggleMultiEpochView() {
   }
 }
 
+function syncMultiEpochPanel(ep, sample) {
+  const elId = `map${ep}`;
+  if (!subMaps[ep]) {
+    const subMap = L.map(elId, { zoomControl: false }).setView([sample.lat, sample.lon], multiEpochZoom);
+    const imgInfo = verifiedImageryConfig[ep];
+    if (imgInfo && imgInfo.tile_url) {
+      L.tileLayer(imgInfo.tile_url, {
+        maxNativeZoom: 14,
+        maxZoom: 18,
+        className: 'landsat-crisp-tile'
+      }).addTo(subMap);
+    } else {
+      osmLayer.addTo(subMap);
+    }
+    subMaps[ep] = subMap;
+  }
+  const subMap = subMaps[ep];
+  if (subPolygons[ep]) {
+    subMap.removeLayer(subPolygons[ep]);
+    subPolygons[ep] = null;
+  }
+  if (sample.polygon && sample.polygon.length > 0) {
+    subPolygons[ep] = L.polygon(sample.polygon, {
+      color: '#facc15', weight: 2, fillColor: '#fef08a', fillOpacity: 0.2
+    }).addTo(subMap);
+  }
+  subMap.invalidateSize();
+  subMap.setView([sample.lat, sample.lon], multiEpochZoom);
+}
+
 function initMultiEpochSubmaps() {
   const sample = currentSamples[currentIndex];
   if (!sample) return;
-
-  const epochs = [1990, 2000, 2010, 2020];
-  epochs.forEach(ep => {
-    const elId = `map${ep}`;
-    if (!subMaps[ep]) {
-      const subMap = L.map(elId, { zoomControl: false }).setView([sample.lat, sample.lon], 16);
-      const imgInfo = verifiedImageryConfig[ep];
-      if (imgInfo && imgInfo.tile_url) {
-        L.tileLayer(imgInfo.tile_url, { maxZoom: 18 }).addTo(subMap);
-      } else {
-        osmLayer.addTo(subMap);
-      }
-      if (sample.polygon && sample.polygon.length > 0) {
-        L.polygon(sample.polygon, { color: '#facc15', weight: 2 }).addTo(subMap);
-      }
-      subMaps[ep] = subMap;
-    } else {
-      subMaps[ep].setView([sample.lat, sample.lon], 16);
-      subMaps[ep].invalidateSize();
-    }
+  requestAnimationFrame(() => {
+    [1990, 2000, 2010, 2020].forEach(ep => syncMultiEpochPanel(ep, sample));
   });
 }
 
@@ -541,9 +895,7 @@ function updateMultiEpochSubmaps() {
   const sample = currentSamples[currentIndex];
   if (!sample) return;
   [1990, 2000, 2010, 2020].forEach(ep => {
-    if (subMaps[ep]) {
-      subMaps[ep].setView([sample.lat, sample.lon], 16);
-    }
+    if (subMaps[ep]) syncMultiEpochPanel(ep, sample);
   });
 }
 

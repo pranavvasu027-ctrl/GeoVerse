@@ -1,28 +1,16 @@
 {
-  "timestamp_utc": "2026-10-28T09:28:06.918948+00:00",
+  "timestamp_utc": "2026-12-08T19:31:48.314551+00:00",
   "total_samples": 699,
   "total_manifest_samples": 699,
-  "fully_labeled": 0,
-  "fully_labeled_samples": 0,
-  "partially_labeled": 1,
-  "partially_labeled_samples": 1,
-  "unlabeled": 698,
-  "unlabeled_samples": 698,
+  "fully_labeled": 273,
+  "fully_labeled_samples": 273,
+  "partially_labeled": 0,
+  "partially_labeled_samples": 0,
+  "unlabeled": 426,
+  "unlabeled_samples": 426,
   "duplicate_manifest_ids": [],
   "unmanifested_annotation_ids": [],
-  "validation_errors_count": 1,
-  "rejected_records": [
-    {
-      "anon_id": "T2-0002",
-      "issues": [
-        {
-          "epoch": 2020,
-          "errors": [
-            "Epoch 2020: Notes are mandatory when dominant_class is 'ambiguous'."
-          ]
-        }
-      ]
-    }
-  ],
+  "validation_errors_count": 0,
+  "rejected_records": [],
   "is_complete_final_dataset": false
 }

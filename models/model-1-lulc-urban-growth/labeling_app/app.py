@@ -12,7 +12,7 @@ from .schema import (
     STATUS_OPTIONS,
     validate_epoch_annotation
 )
-from .storage import AnnotationStore
+from .storage import AnnotationStore, get_file_lock
 from .exporter import export_to_standard_csv
 from .imagery import get_historical_imagery_info, get_all_epochs_imagery
 from .qc import compute_qc_stats
@@ -37,6 +37,7 @@ app = Flask(
     template_folder=os.path.join(BASE_DIR, "templates"),
     static_folder=os.path.join(BASE_DIR, "static")
 )
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 def get_store():
     storage_dir = app.config.get("STORAGE_DIR", STORAGE_DIR)
@@ -250,19 +251,19 @@ def handle_annotation(dataset, anon_id):
                 "errors": validation_results
             }), 400
 
-        # Save to atomic store (merges submitted epochs with existing epochs)
-        try:
-            store.save_sample_annotation(dataset, anon_id, payload)
-        except Exception as e:
-            return jsonify({
-                "status": "storage_error",
-                "error": f"Storage write failed: {str(e)}"
-            }), 500
-        
-        # Update persistent work queue automatically
+        # Save atomically and synchronize queue under per-dataset lock
         storage_dir = app.config.get("STORAGE_DIR", STORAGE_DIR)
-        annotations = store.load_annotations(dataset)
-        sync_and_persist_work_queue(manifest, annotations, storage_dir, dataset)
+        with get_file_lock(os.path.join(storage_dir, f".{dataset}_write.lock")):
+            try:
+                store.save_sample_annotation(dataset, anon_id, payload)
+            except Exception as e:
+                return jsonify({
+                    "status": "storage_error",
+                    "error": f"Storage write failed: {str(e)}"
+                }), 500
+
+            annotations = store.load_annotations(dataset)
+            sync_and_persist_work_queue(manifest, annotations, storage_dir, dataset)
 
         return jsonify({
             "status": "saved",
@@ -295,4 +296,7 @@ def create_app(storage_dir=None):
     return app
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5050, debug=True)
+    host = os.getenv("GEOVERSE_HOST", "127.0.0.1")
+    port = int(os.getenv("GEOVERSE_PORT", "5050"))
+    debug = os.getenv("GEOVERSE_DEBUG", "1").strip().lower() in {"1", "true", "yes"}
+    app.run(host=host, port=port, debug=debug, threaded=True)

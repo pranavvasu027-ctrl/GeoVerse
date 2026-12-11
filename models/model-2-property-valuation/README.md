@@ -1,11 +1,11 @@
 # Model 2: Property Valuation & Urban Spatial Analytics
 
 ## 1. Overview
-Model 2 predicts real-estate valuation and evaluates scenario impacts across key micro-markets in the Pune Metropolitan Region. It combines:
+Model 2 is the primary **GeoVerse Pune Property Price Prediction & Spatial Analytics** application. It predicts property prices, 95% confidence intervals, feature attributions, and infrastructure what-if scenario impacts across Pune micro-markets by combining:
 1. **Real geospatial indicator layers** (distances to Metro stations, major highways, IT parks, and OpenStreetMap Points of Interest).
-2. **Infrastructure scoring** derived from empirical accessibility parameters.
-3. **Property valuation regressor & scenario analyzer** (Random Forest regression with 95% confidence intervals and what-if simulation).
-4. **Multimodal transit accessibility bridge** interfacing with Model 3 travel-time networks.
+2. **Model 3 multimodal transit accessibility integration** (live REST / in-process travel times to Pune employment and interchange hubs + composite transit score).
+3. **Trend-decomposed ML valuation pipeline** (chronological benchmarking of Random Forest, XGBoost, and Trend-Decomposed Ridge + XGBoost with TreeSHAP feature drivers).
+4. **Interactive Web Dashboard & Real-CSV Swap** (Leaflet map appraisal, scenario simulator, model benchmark table, and `/api/v1/retrain` CSV uploader).
 
 ---
 
@@ -16,10 +16,15 @@ models/model-2-property-valuation/
 ├── requirements.txt
 ├── src/
 │   ├── real_geo_data.py        # Verified WGS-84 coordinates for localities, metro, IT hubs, highways
-│   ├── data_processing.py      # End-to-end dataset builder (Stage A real + Stage B synthetic)
-│   ├── valuation_model.py      # Scikit-learn Pipeline, time-consistent split, scenario comparison
-│   ├── api.py                  # Flask REST API microservice for property valuation
+│   ├── data_processing.py      # Dataset builder, real CSV ingestion, and Model 3 transit enrichment
+│   ├── valuation_model.py      # Trend-decomposed Ridge+XGBoost / RF benchmark, TreeSHAP, scenarios
+│   ├── api.py                  # Flask REST API microservice & interactive Web UI host
 │   └── accessibility_client.py # Client bridge querying Model 3 transit travel times
+├── templates/
+│   └── index.html              # Interactive Pune Property Price Prediction web dashboard
+├── static/
+│   ├── app.js                  # Leaflet map, valuation UI, TreeSHAP bars, scenario & CSV handlers
+│   └── style.css               # Dashboard styles
 ├── data/
 │   ├── raw/
 │   │   └── localities_real.csv # Verified Pune locality metrics & infrastructure scores
@@ -27,9 +32,9 @@ models/model-2-property-valuation/
 │   │   └── master_training_data.csv # Master feature table for ML training (1,260 rows)
 │   └── model_checkpoint.joblib # Serialized model checkpoint & validation metrics
 ├── reports/
-│   └── MODEL_2_PROGRESS_AUDIT.md # Comprehensive progress audit report
+│   └── MODEL_2_PROGRESS_AUDIT.md # Historical baseline audit report
 └── tests/
-    └── test_model2.py          # Automated test suite (12 unit and integration tests)
+    └── test_model2.py          # Automated test suite (unit, API, UI, real-CSV, and integration tests)
 ```
 
 ---
@@ -52,11 +57,11 @@ This produces:
 - `data/processed/properties_synthetic.csv` (Property records)
 - `data/processed/master_training_data.csv` (Time-consistent master dataset for model training)
 
-### Run API Microservice
+### Run Web Dashboard & API Microservice
 ```bash
 python src/api.py
 ```
-Starts Flask service on `http://127.0.0.1:5000` (or configured port).
+Starts the interactive Web UI and Flask REST service on `http://127.0.0.1:5001` (configurable via `PORT` and `MODEL3_SERVICE_URL`).
 
 ### Run Tests
 ```bash
@@ -69,10 +74,14 @@ pytest tests/test_model2.py -v
 
 | Method | Endpoint | Description | Status |
 | :--- | :--- | :--- | :---: |
-| `GET` | `/api/v1/health` | Health check, model version, and holdout evaluation metrics | Verified |
-| `GET` | `/api/v1/localities` | List verified Pune micro-markets and geospatial anchors | Verified |
-| `POST` | `/api/v1/predict` | Predict single property valuation with 95% confidence intervals | Verified |
+| `GET` | `/` | Interactive Pune Property Valuation Web Dashboard (Leaflet + TreeSHAP + Simulator) | Verified |
+| `GET` | `/api/v1/health` | Health check, model version, active model, and holdout evaluation metrics | Verified |
+| `GET` | `/api/v1/localities` | List verified Pune micro-markets, geospatial anchors, and Model 3 transit scores | Verified |
+| `GET` | `/api/v1/benchmark` | Chronological holdout comparison (RF, XGBoost, Trend+XGBoost) & global importances | Verified |
+| `GET` | `/api/v1/hotspots` | Future appreciation ranking across all 10 Pune micro-markets | Verified |
+| `POST` | `/api/v1/predict` | Predict property valuation with 95% CI, Model 3 transit context & feature drivers | Verified |
 | `POST` | `/api/v1/compare-scenarios` | Evaluate what-if scenarios (e.g. Metro extension, renovation, area expansion) | Verified |
+| `POST` | `/api/v1/retrain` | Upload a real Pune transaction CSV to retrain/benchmark or reset to built-in data | Verified |
 
 ### Prediction Target & Units
 - **Primary Target:** `price` (Total property valuation in Indian Rupees, INR, ₹).

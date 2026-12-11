@@ -1,0 +1,71 @@
+locality_name,year,avg_price_per_sqft,population_growth_pct,infrastructure_score,new_projects_count,data_source
+Hinjawadi,2019,5800.0,2.54,37.68,6,synthetic_documented
+Hinjawadi,2020,6159.0,2.3,37.68,6,synthetic_documented
+Hinjawadi,2021,6700.0,3.21,37.68,6,synthetic_documented
+Hinjawadi,2022,7237.0,1.54,37.68,6,synthetic_documented
+Hinjawadi,2023,7764.0,2.66,37.68,5,synthetic_documented
+Hinjawadi,2024,8266.0,3.82,37.68,3,synthetic_documented
+Hinjawadi,2025,8968.0,1.03,37.68,6,synthetic_documented
+Wakad,2019,6200.0,3.34,58.51,7,synthetic_documented
+Wakad,2020,6739.0,1.75,58.51,3,synthetic_documented
+Wakad,2021,7421.0,2.03,58.51,7,synthetic_documented
+Wakad,2022,8075.0,3.53,58.51,3,synthetic_documented
+Wakad,2023,8886.0,2.56,58.51,4,synthetic_documented
+Wakad,2024,9543.0,4.37,58.51,8,synthetic_documented
+Wakad,2025,10390.0,2.6,58.51,4,synthetic_documented
+Baner,2019,7800.0,3.52,49.36,4,synthetic_documented
+Baner,2020,8487.0,1.15,49.36,3,synthetic_documented
+Baner,2021,9060.0,1.6,49.36,4,synthetic_documented
+Baner,2022,9634.0,2.69,49.36,5,synthetic_documented
+Baner,2023,10149.0,1.93,49.36,3,synthetic_documented
+Baner,2024,11178.0,4.14,49.36,2,synthetic_documented
+Baner,2025,12051.0,1.98,49.36,5,synthetic_documented
+Balewadi,2019,7200.0,2.94,38.05,6,synthetic_documented
+Balewadi,2020,7736.0,4.28,38.05,1,synthetic_documented
+Balewadi,2021,8173.0,4.47,38.05,8,synthetic_documented
+Balewadi,2022,8839.0,3.61,38.05,3,synthetic_documented
+Balewadi,2023,9730.0,1.54,38.05,4,synthetic_documented
+Balewadi,2024,10554.0,4.4,38.05,2,synthetic_documented
+Balewadi,2025,11568.0,1.46,38.05,4,synthetic_documented
+Kharadi,2019,6900.0,3.81,66.98,5,synthetic_documented
+Kharadi,2020,7567.0,2.71,66.98,5,synthetic_documented
+Kharadi,2021,8356.0,1.37,66.98,8,synthetic_documented
+Kharadi,2022,9356.0,3.9,66.98,8,synthetic_documented
+Kharadi,2023,10293.0,4.04,66.98,5,synthetic_documented
+Kharadi,2024,11158.0,3.08,66.98,5,synthetic_documented
+Kharadi,2025,12229.0,1.54,66.98,1,synthetic_documented
+Hadapsar,2019,5600.0,1.61,66.51,4,synthetic_documented
+Hadapsar,2020,6171.0,4.06,66.51,3,synthetic_documented
+Hadapsar,2021,6989.0,3.0,66.51,3,synthetic_documented
+Hadapsar,2022,7579.0,3.92,66.51,3,synthetic_documented
+Hadapsar,2023,8398.0,4.43,66.51,9,synthetic_documented
+Hadapsar,2024,9270.0,1.93,66.51,4,synthetic_documented
+Hadapsar,2025,10327.0,2.15,66.51,9,synthetic_documented
+Viman Nagar,2019,7500.0,2.86,70.52,6,synthetic_documented
+Viman Nagar,2020,8418.0,1.33,70.52,7,synthetic_documented
+Viman Nagar,2021,9213.0,4.31,70.52,4,synthetic_documented
+Viman Nagar,2022,10338.0,3.0,70.52,8,synthetic_documented
+Viman Nagar,2023,11651.0,3.3,70.52,8,synthetic_documented
+Viman Nagar,2024,12846.0,1.52,70.52,12,synthetic_documented
+Viman Nagar,2025,14641.0,3.23,70.52,3,synthetic_documented
+Kothrud,2019,8200.0,3.89,62.78,6,synthetic_documented
+Kothrud,2020,8717.0,4.08,62.78,6,synthetic_documented
+Kothrud,2021,9599.0,1.1,62.78,4,synthetic_documented
+Kothrud,2022,10612.0,1.13,62.78,1,synthetic_documented
+Kothrud,2023,11332.0,3.81,62.78,6,synthetic_documented
+Kothrud,2024,12666.0,1.14,62.78,6,synthetic_documented
+Kothrud,2025,13622.0,1.68,62.78,5,synthetic_documented
+Wagholi,2019,4600.0,4.09,16.65,2,synthetic_documented
+Wagholi,2020,4818.0,4.43,16.65,4,synthetic_documented
+Wagholi,2021,5179.0,2.05,16.65,4,synthetic_documented
+Wagholi,2022,5456.0,2.41,16.65,2,synthetic_documented
+Wagholi,2023,5771.0,2.07,16.65,4,synthetic_documented
+Wagholi,2024,5952.0,3.06,16.65,1,synthetic_documented
+Wagholi,2025,6255.0,2.66,16.65,3,synthetic_documented
+Pimpri-Chinchwad,2019,5900.0,3.28,76.12,10,synthetic_documented
+Pimpri-Chinchwad,2020,6534.0,3.8,76.12,4,synthetic_documented
+Pimpri-Chinchwad,2021,7359.0,1.19,76.12,5,synthetic_documented
+Pimpri-Chinchwad,2022,7949.0,4.0,76.12,4,synthetic_documented
+Pimpri-Chinchwad,2023,8758.0,4.48,76.12,6,synthetic_documented
+Pimpri-Chinchwad,2024,9826.0,2.84,76.12,7,synthetic_documented
+Pimpri-Chinchwad,2025,11113.0,2.37,76.12,4,synthetic_documented

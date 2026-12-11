@@ -25,7 +25,7 @@ PRIMARY_PMR_HUBS = [
     "Swargate",
     "Shivaji Nagar",
     "Kalyani Nagar",
-    "Bhakti Shakti"
+    "Nigdi (Bhakti Shakti)"
 ]
 
 def haversine_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

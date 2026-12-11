@@ -1,0 +1,14 @@
+.git/
+.github/
+.pytest_cache/
+.vscode/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.exe
+**/*.joblib
+docs/
+models/model-1-lulc-urban-growth/
+supabase/
+tests/
+*.md

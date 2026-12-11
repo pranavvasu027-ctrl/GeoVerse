@@ -1,0 +1,21 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "netlify-dist"
+  command = "mkdir -p netlify-dist/static && cp models/model-2-property-valuation/templates/index.html netlify-dist/index.html && cp -r models/model-2-property-valuation/static/* netlify-dist/static/"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://geoverse-pune-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
