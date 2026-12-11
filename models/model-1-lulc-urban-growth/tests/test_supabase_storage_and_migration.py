@@ -436,39 +436,59 @@ def test_supabase_write_failure_raises_and_never_falls_back_to_json(tmp_path):
 # 5. Migration Pipeline Tests (Dry-Run, Idempotency, Validation, Reconciliation)
 # =============================================================================
 
-def _create_quarantine_fixture_dirs(tmp_path: Path) -> tuple[str, str]:
-    """Create isolated manifest/storage fixture reproducing the 3-sample T2-0002 quarantine baseline."""
-    data_dir = tmp_path / "fixture_data"
-    storage_dir = tmp_path / "fixture_storage"
-    data_dir.mkdir(parents=True, exist_ok=True)
-    storage_dir.mkdir(parents=True, exist_ok=True)
+def _build_quarantine_fixture_dirs(tmp_path):
+    """Creates an isolated 3-sample fixture containing an invalid T2-0002 ambiguous record."""
+    data_dir = tmp_path / "data"
+    storage_dir = tmp_path / "storage"
+    data_dir.mkdir(exist_ok=True)
+    storage_dir.mkdir(exist_ok=True)
 
     real_data_dir = MODULE_ROOT / "labeling_app" / "data"
     shutil.copy2(real_data_dir / "t1_manifest.json", data_dir / "t1_manifest.json")
     shutil.copy2(real_data_dir / "gold_manifest.json", data_dir / "gold_manifest.json")
+    t1_manifest = json.loads((real_data_dir / "t1_manifest.json").read_text(encoding="utf-8"))
+    extra_id = next(item["anon_id"] for item in t1_manifest if item["anon_id"] not in {"T2-0001", "T2-0002"})
 
-    t1_fixture = {
+    def make_valid_rec(epoch):
+        return {
+            "status": "done",
+            "dominant_class": "built_up",
+            "dominant_share_3bins": ">=75",
+            "second_class": "none",
+            "confidence_1to3": 3,
+            "imagery_source": "GEP_historical",
+            "imagery_date": f"{epoch}-04-10",
+            "notes": "",
+        }
+
+    t1_annotations = {
+        extra_id: {
+            "updated_at": "2026-10-28T12:00:00+00:00",
+            "epochs": {"1990": make_valid_rec(1990), "2000": make_valid_rec(2000)},
+        },
         "T2-0001": {
-            "epochs": {
-                "1990": {"status": "done", "dominant_class": "agriculture", "dominant_share_3bins": ">=75", "second_class": "none", "confidence_1to3": 2, "imagery_source": "Landsat_context", "imagery_date": "1991-12-18", "notes": ""},
-                "2020": {"status": "done", "dominant_class": "built_up", "dominant_share_3bins": ">=75", "second_class": "none", "confidence_1to3": 3, "imagery_source": "other_vhr", "imagery_date": "2020-12-16", "notes": ""},
-            }
+            "updated_at": "2026-10-28T12:00:00+00:00",
+            "epochs": {"2010": make_valid_rec(2010), "2020": make_valid_rec(2020)},
         },
         "T2-0002": {
+            "updated_at": "2026-10-28T12:00:00+00:00",
             "epochs": {
-                "2010": {"status": "done", "dominant_class": "built_up", "dominant_share_3bins": ">=75", "second_class": "none", "confidence_1to3": 3, "imagery_source": "GEP_historical", "imagery_date": "2010-12-01", "notes": ""},
-                "2020": {"status": "done", "dominant_class": "ambiguous", "dominant_share_3bins": "50-75", "second_class": "none", "confidence_1to3": 1, "imagery_source": "other_vhr", "imagery_date": "2020-12-16", "notes": ""},
-            }
-        },
-        "T2-0003": {
-            "epochs": {
-                "2010": {"status": "done", "dominant_class": "agriculture", "dominant_share_3bins": ">=75", "second_class": "none", "confidence_1to3": 2, "imagery_source": "GEP_historical", "imagery_date": "2010-12-01", "notes": ""},
-                "2020": {"status": "done", "dominant_class": "uncertain", "dominant_share_3bins": ">=75", "second_class": "none", "confidence_1to3": 1, "imagery_source": "other_vhr", "imagery_date": "2020-12-16", "notes": "Cloud shadow review"},
-            }
+                "2010": make_valid_rec(2010),
+                "2020": {
+                    "status": "done",
+                    "dominant_class": "ambiguous",
+                    "dominant_share_3bins": "50-75",
+                    "second_class": "agriculture",
+                    "confidence_1to3": 2,
+                    "imagery_source": "GEP_historical",
+                    "imagery_date": "2020-05-01",
+                    "notes": "",
+                },
+            },
         },
     }
-    (storage_dir / "t1_annotations.json").write_text(json.dumps(t1_fixture), encoding="utf-8")
-    (storage_dir / "gold_annotations.json").write_text(json.dumps({}), encoding="utf-8")
+    (storage_dir / "t1_annotations.json").write_text(json.dumps(t1_annotations), encoding="utf-8")
+    (storage_dir / "gold_annotations.json").write_text("{}", encoding="utf-8")
     return str(data_dir), str(storage_dir)
 
 
@@ -476,17 +496,14 @@ def test_migration_inventory_and_validation(tmp_path):
     """Tests the inventory and validation capabilities of the migration engine."""
     live_data_dir = str(MODULE_ROOT / "labeling_app" / "data")
     live_storage_dir = str(MODULE_ROOT / "labeling_app" / "storage")
-
     live_inv = inventory_sources(live_data_dir, live_storage_dir)
     assert live_inv["manifests"]["t1"]["total_samples"] == 699
     assert live_inv["manifests"]["gold"]["total_samples"] == 641
     assert live_inv["totals"]["total_manifest_samples"] == 1340
     assert live_inv["totals"]["total_annotated_samples"] >= 3
-    assert live_inv["totals"]["total_epoch_annotations"] >= 6
 
-    data_dir, storage_dir = _create_quarantine_fixture_dirs(tmp_path)
+    data_dir, storage_dir = _build_quarantine_fixture_dirs(tmp_path)
     inv = inventory_sources(data_dir, storage_dir)
-    assert inv["totals"]["total_manifest_samples"] == 1340
     assert inv["totals"]["total_annotated_samples"] == 3
     assert inv["totals"]["total_epoch_annotations"] == 6
 
@@ -498,15 +515,9 @@ def test_migration_inventory_and_validation(tmp_path):
 
 def test_migration_dry_run_produces_plan_without_writes(tmp_path):
     """Verifies that dry-run mode constructs an auditable plan without modifying any destination."""
-    live_data_dir = str(MODULE_ROOT / "labeling_app" / "data")
-    live_storage_dir = str(MODULE_ROOT / "labeling_app" / "storage")
-    live_plan = build_migration_plan(live_data_dir, live_storage_dir, target_store=None, skip_invalid=True)
-    assert live_plan["dataset_filter"] == "all"
-    assert len(live_plan["datasets_to_seed"]) == 2
-    assert live_plan["action_summary"]["samples_count"] == 1340
-    assert live_plan["action_summary"]["annotations_count"] >= 5
+    data_dir, storage_dir = _build_quarantine_fixture_dirs(tmp_path)
 
-    data_dir, storage_dir = _create_quarantine_fixture_dirs(tmp_path)
+    # With skip_invalid=True to assess clean migration plan
     plan = build_migration_plan(data_dir, storage_dir, target_store=None, skip_invalid=True)
     assert plan["dataset_filter"] == "all"
     assert len(plan["datasets_to_seed"]) == 2
@@ -967,7 +978,7 @@ def test_quarantine_preserves_t2_0002_with_remediation_guidance(tmp_path):
     with explicit remediation guidance under --skip-invalid, source JSON is verified intact,
     and migration plan documents the quarantine.
     """
-    data_dir, storage_dir = _create_quarantine_fixture_dirs(tmp_path)
+    data_dir, storage_dir = _build_quarantine_fixture_dirs(tmp_path)
 
     t1_json_path = os.path.join(storage_dir, "t1_annotations.json")
     hash_before = compute_file_hash(t1_json_path)

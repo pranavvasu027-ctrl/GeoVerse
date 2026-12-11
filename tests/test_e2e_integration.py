@@ -255,3 +255,162 @@ def test_unified_scenario_workflow_e2e(m2_client, m3_client):
     assert metro_sc["delta_pct"] > 0
     assert renov_sc["delta_inr"] > 0
     assert renov_sc["delta_pct"] > 0
+
+
+def test_model1_to_model2_lulc_integration(m2_client):
+    """Verifies Model 1 LULC & 1990->2020 urban expansion bridge inside Model 2 APIs."""
+    pred_res = m2_client.post("/api/v1/predict", json={
+        "locality_name": "Baner",
+        "property_type": "Apartment",
+        "area_sqft": 1100,
+        "bedrooms": 2,
+    })
+    assert pred_res.status_code == 200
+    pred = pred_res.get_json()
+    assert "lulc_growth_context" in pred
+    lulc = pred["lulc_growth_context"]
+    assert lulc["dominant_lulc_2020"] in ["built_up", "agriculture", "natural_vegetation", "water", "bare_sparse"]
+    assert 0.0 <= lulc["urban_growth_prob_2020"] <= 1.0
+    assert lulc["is_pilot_exploratory"] is True
+    assert lulc["is_confirmatory_validated"] is False
+    assert "2020" in lulc["trajectory_by_epoch"] and "1990" in lulc["trajectory_by_epoch"]
+
+    loc_res = m2_client.get("/api/v1/localities")
+    assert loc_res.status_code == 200
+    locs = loc_res.get_json()["localities"]
+    assert all("urban_growth_prob_2020" in loc and "dominant_lulc_2020" in loc for loc in locs)
+
+    sum_res = m2_client.get("/api/v1/lulc/summary")
+    assert sum_res.status_code == 200
+    summary = sum_res.get_json()
+    assert summary["total_pmr_grid_points"] == 1340
+    assert summary["readiness"]["overall_decision"] == "BLOCKED"
+
+    surf_res = m2_client.get("/api/v1/lulc/surface?epoch=2020&limit=50")
+    assert surf_res.status_code == 200
+    assert len(surf_res.get_json()["points"]) == 50
+
+
+def test_model1_to_model3_growth_friction_e2e(m3_client):
+    """Verifies Model 1 urban-growth friction psi(U) coupling inside Model 3 routing."""
+    base_res = m3_client.post("/api/route", json={
+        "source": "Baner",
+        "destination": "Pune Railway Station",
+        "preference": "time",
+        "traffic": False,
+        "future_growth_friction": False,
+    })
+    assert base_res.status_code == 200
+    base_data = base_res.get_json()
+    assert "future_growth_context" not in base_data
+
+    growth_res = m3_client.post("/api/route", json={
+        "source": "Baner",
+        "destination": "Pune Railway Station",
+        "preference": "time",
+        "traffic": False,
+        "future_growth_friction": True,
+    })
+    assert growth_res.status_code == 200
+    growth_data = growth_res.get_json()
+    assert "future_growth_context" in growth_data
+    gctx = growth_data["future_growth_context"]
+    assert gctx["growth_friction_factor"] >= 1.0
+    assert gctx["growth_adjusted_time_mins"] >= gctx["baseline_time_mins"]
+    assert gctx["is_simulated_growth_friction"] is True
+    assert gctx["model1_is_pilot_exploratory"] is True
+
+
+def test_unified_geoverse_app_endpoints():
+    """Verifies the single unified GeoVerse entrypoint mounts all 3 models cleanly."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    import geoverse_app
+
+    geoverse_app.app.config["TESTING"] = True
+    with geoverse_app.app.test_client() as client:
+        r_ui = client.get("/")
+        assert r_ui.status_code == 200
+        assert b"1. Urbanisation Prediction" in r_ui.data
+        assert b"2. Property Price Prediction" in r_ui.data
+        assert b"3. Model 3 Auxiliary Engine" in r_ui.data
+        assert b"4. Benchmarks &amp; Data" in r_ui.data
+        assert b'href="/static/style.css"' in r_ui.data
+        assert b'src="/static/app.js"' in r_ui.data
+        assert b"toggle-urban-boost" in r_ui.data
+        assert b"m3-commute-card" in r_ui.data
+        assert b'id="tab-model3"' in r_ui.data
+        assert b'id="m3-route-form"' in r_ui.data
+        assert b'id="m3-inspector-card"' in r_ui.data
+
+        r_lulc_sum = client.get("/api/v1/lulc/summary")
+        assert r_lulc_sum.status_code == 200
+        lulc_sum = r_lulc_sum.get_json()
+        assert "2030" in lulc_sum["epoch_class_shares_pct"]
+        assert len(lulc_sum.get("urbanisation_corridors", [])) >= 5
+
+        r_lulc_2030 = client.get("/api/v1/lulc/surface?epoch=2030&limit=50")
+        assert r_lulc_2030.status_code == 200
+        s2030 = r_lulc_2030.get_json()
+        assert s2030["epoch"] == 2030
+        assert s2030["is_forecast"] is True
+        assert s2030["total_points"] == 50
+
+        base_pred = client.post("/api/v1/predict", json={
+            "locality_name": "Hinjawadi",
+            "property_type": "Apartment",
+            "area_sqft": 1100,
+            "bedrooms": 2,
+            "property_age_years": 3,
+            "include_urbanisation_boost": False,
+        }).get_json()
+        boost_pred = client.post("/api/v1/predict", json={
+            "locality_name": "Hinjawadi",
+            "property_type": "Apartment",
+            "area_sqft": 1100,
+            "bedrooms": 2,
+            "property_age_years": 3,
+            "include_urbanisation_boost": True,
+        }).get_json()
+        assert base_pred["urbanisation_boost_applied"] is False
+        assert boost_pred["urbanisation_boost_applied"] is True
+        assert boost_pred["urbanisation_cagr_boost_pct"] > 0
+        assert boost_pred["expected_annual_appreciation_pct"] > base_pred["expected_annual_appreciation_pct"]
+        assert "urban_growth_prob_2030" in boost_pred["lulc_growth_context"]
+
+        r_ov = client.get("/api/geoverse/overview")
+        assert r_ov.status_code == 200
+        ov = r_ov.get_json()
+        assert ov["models"]["model_1_lulc_urban_growth"]["grid_points"] == 1340
+        assert ov["models"]["model_2_property_valuation"]["status"] == "healthy"
+        assert ov["models"]["model_3_smart_root_optimizer"]["total_nodes"] == 63
+
+        r_m3_locs = client.get("/api/v1/m3/locations")
+        assert r_m3_locs.status_code == 200
+        assert r_m3_locs.get_json()["total_nodes"] == 63
+
+        r_m3_route = client.post("/api/v1/m3/route", json={
+            "source": "Baner",
+            "destination": "Pune Railway Station",
+            "preference": "time",
+            "future_growth_friction": True,
+        })
+        assert r_m3_route.status_code == 200
+        assert "future_growth_context" in r_m3_route.get_json()
+
+        r_m3_nearest = client.post("/api/v1/m3/nearest", json={"lat": 18.5590, "lon": 73.7868})
+        assert r_m3_nearest.status_code == 200
+        assert "nearest_node" in r_m3_nearest.get_json()
+
+        r_m3_acc = client.post("/api/v1/m3/accessibility", json={"lat": 18.5590, "lon": 73.7868})
+        assert r_m3_acc.status_code == 200
+        acc_json = r_m3_acc.get_json()
+        assert "accessibility_score" in acc_json
+        assert "hub_travel_times_mins" in acc_json
+
+        r_m3_health = client.get("/api/v1/m3/health")
+        assert r_m3_health.status_code == 200
+        assert r_m3_health.get_json()["total_nodes"] == 63
+
+        assert client.get("/api/readiness").status_code == 200
+        assert client.get("/api/health").status_code == 200

@@ -84,6 +84,16 @@ def index():
     return render_template('index.html', locations=loc_list, coordinates=coords_dict, weather=weather)
 
 
+@app.route('/api/locations', methods=['GET'])
+def get_locations_api():
+    loc_list, coords_dict = get_locations_data()
+    return jsonify({
+        "total_nodes": len(loc_list),
+        "locations": loc_list,
+        "coordinates": coords_dict,
+    }), 200
+
+
 @app.route('/api/route', methods=['POST'])
 def get_route():
     data = request.get_json(silent=True)
@@ -94,6 +104,7 @@ def get_route():
     dest = data.get('destination')
     pref = data.get('preference', 'cost')
     traffic = bool(data.get('traffic', False))
+    future_growth = bool(data.get('future_growth_friction', False))
     waypoints = data.get('waypoints', [])
     optimize_tsp = bool(data.get('optimizeTSP', True))
 
@@ -181,6 +192,22 @@ def get_route():
             "data_provenance": weather.get("data_provenance", "unknown"),
             "penalty_applied": penalty
         }
+
+        if future_growth:
+            from src.accessibility import compute_growth_friction_multiplier
+            s_lat, s_lon = coords_dict[src]
+            d_lat, d_lon = coords_dict[dest]
+            growth_ctx = compute_growth_friction_multiplier(s_lat, s_lon, d_lat, d_lon)
+            base_time = float(route_data.get('totalTime', 0))
+            adj_time = round(base_time * growth_ctx["growth_friction_factor"], 1)
+            route_data['totalTime'] = adj_time
+            route_data['future_growth_context'] = {
+                **growth_ctx,
+                "baseline_time_mins": base_time,
+                "growth_adjusted_time_mins": adj_time,
+            }
+            if not traffic:
+                route_data['data_provenance'] = 'c_plus_plus_dijkstra_with_model1_growth_friction'
 
         return jsonify(route_data), 200
 
@@ -292,8 +319,10 @@ def get_accessibility():
         return jsonify({"error": "Provide either 'location' name or ('lat', 'lon') coordinates"}), 400
 
     try:
-        from src.accessibility import compute_accessibility_indicators
+        from src.accessibility import compute_accessibility_indicators, compute_growth_friction_multiplier
         acc_data = compute_accessibility_indicators(lat, lon)
+        if bool(data.get('include_growth_friction', False)):
+            acc_data['growth_context'] = compute_growth_friction_multiplier(lat, lon, lat, lon)
         return jsonify(acc_data), 200
     except Exception as e:
         return jsonify({"error": "Failed to compute accessibility indicators", "details": str(e)}), 500

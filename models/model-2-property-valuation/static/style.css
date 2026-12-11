@@ -469,6 +469,25 @@ body {
   background: #e2e8f0;
 }
 
+.map-hero-card {
+  margin-bottom: 18px;
+}
+
+.pune-map-lg {
+  height: 360px;
+}
+
+.pune-map-route {
+  height: 380px;
+}
+
+@media (max-width: 720px) {
+  .pune-map-lg,
+  .pune-map-route {
+    height: 300px;
+  }
+}
+
 /* KPI Ribbon */
 .kpi-ribbon {
   display: grid;
@@ -789,13 +808,9 @@ body {
 }
 
 /* Scenarios */
-.whatif-folded-card {
-  margin-top: 4px;
-}
-
 .scenario-controls {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-bottom: 14px;
   background: #f8fafc;
@@ -804,13 +819,7 @@ body {
   border: 1px solid var(--border);
 }
 
-@media (max-width: 1120px) {
-  .scenario-controls {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .scenario-controls {
     grid-template-columns: 1fr;
   }
@@ -1005,259 +1014,184 @@ body {
   color: #991b1b;
 }
 
-/* Model 3 Auxiliary Engine Tab */
-.m3-hero-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+/* Integrated Model 1 LULC & Model 3 Routing Styles */
+.lulc-context-card {
+  margin-top: 18px;
 }
 
-.m3-hero-left h2 {
-  font-size: 16.5px;
-  font-weight: 800;
-  margin: 4px 0 3px;
+.lulc-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 10px 0 12px;
 }
 
-.m3-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.lulc-metrics-grid strong {
+  font-size: 13.5px;
+  color: var(--ink);
 }
 
-.m3-input-with-btn {
-  display: flex;
-  gap: 8px;
-  align-items: stretch;
-}
-
-.m3-icon-btn {
-  padding: 8px 11px;
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-
-.m3-waypoints-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 8px;
-}
-
-.m3-waypoint-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--primary-soft);
-  border: 1px solid rgba(37, 99, 235, 0.2);
-  border-radius: 8px;
-  padding: 6px 8px;
-}
-
-.m3-waypoint-lbl {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--primary);
-  min-width: 38px;
-}
-
-.m3-via-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.lulc-epoch-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+  margin-top: 8px;
 }
 
-.m3-sm-btn {
-  padding: 6px 11px;
+@media (max-width: 900px) {
+  .lulc-epoch-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.lulc-epoch-pill {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
   font-size: 12px;
 }
 
-.m3-switch-box {
+.lulc-epoch-pill.forecast {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.lulc-epoch-pill strong {
+  display: block;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.route-step-row {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #f8fafc;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  cursor: pointer;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
+  font-size: 12.5px;
 }
 
-.m3-acc-controls {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.m3-acc-hubs-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.m3-acc-hub-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 7px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
-  font-size: 12px;
-  gap: 8px;
-}
-
-.m3-acc-hub-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
-}
-
-.m3-map-toolbar {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+/* Sub-tabs inside Property Price Prediction */
+.subtab-bar {
+  display: inline-flex;
   flex-wrap: wrap;
-}
-
-.m3-compact-select {
-  width: auto;
-  min-width: 175px;
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
-.m3-map {
-  height: 360px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
+  gap: 6px;
   background: #e2e8f0;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 16px;
 }
 
-.m3-banners-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
+.subtab-btn {
+  border: none;
+  background: transparent;
+  color: #334155;
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.m3-banners-wrap:empty {
+.subtab-btn:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.subtab-btn.active {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.subview-panel {
   display: none;
 }
 
-.m3-banner {
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  border: 1px solid var(--border);
+.subview-panel.active {
+  display: block;
 }
 
-.m3-banner-info {
-  background: var(--emerald-soft);
-  border-color: #a7f3d0;
-  color: #065f46;
-}
-
-.m3-banner-tsp {
-  background: var(--primary-soft);
-  border-color: rgba(37, 99, 235, 0.25);
-  color: #1e3a8a;
-}
-
-.m3-banner-warn {
-  background: var(--amber-soft);
-  border-color: #fde68a;
-  color: #78350f;
-}
-
-.m3-sim-controls {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.m3-sim-progress {
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 10px;
-  color: var(--navy-900);
-}
-
-.m3-path-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.m3-path-step {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
-  font-size: 12.5px;
+.chip-remove {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-weight: 800;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.12s ease;
+  margin-left: 6px;
 }
 
-.m3-path-step:hover {
-  transform: translateX(3px);
-  background: var(--primary-soft);
-}
-
-.m3-path-step.mode-Walk { border-left-color: #059669; }
-.m3-path-step.mode-Metro { border-left-color: #7c3aed; }
-.m3-path-step.mode-Bus { border-left-color: #d97706; }
-.m3-path-step.mode-Auto { border-left-color: #ea580c; }
-.m3-path-step.mode-Cab { border-left-color: #2563eb; }
-.m3-path-step.mode-Train { border-left-color: #0891b2; }
-.m3-path-step.mode-START { border-left-color: #0f172a; }
-
-.m3-mode-pill {
-  font-size: 10.5px;
+.m3-weather-alert {
+  color: #b91c1c;
   font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--border);
-  white-space: nowrap;
 }
 
-.m3-dir-scroll {
-  max-height: 360px;
+/* Embedded Model 3 Commute Check inside Property Price Prediction */
+.m3-inline-form {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.m3-toggles-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.m3-full-card {
+  margin-top: 18px;
+}
+
+.m3-mode-legend {
+  margin-bottom: 8px;
+  gap: 12px;
+}
+
+.m3-split-preview {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+  align-items: stretch;
+}
+
+.m3-itinerary-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  height: 408px;
+  max-height: 408px;
   overflow-y: auto;
 }
 
-.m3-dir-actions {
-  display: flex;
-  gap: 6px;
+@media (max-width: 960px) {
+  .m3-inline-form {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .m3-split-preview {
+    grid-template-columns: 1fr;
+  }
 }
 
-.m3-tiny-btn {
-  padding: 4px 8px;
+.pill-boost {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
   font-size: 11px;
-  border-radius: 6px;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #166534;
 }

@@ -233,3 +233,62 @@ def compute_od_matrix(
             row.append(total_time)
         matrix.append(row)
     return matrix
+
+
+def compute_growth_friction_multiplier(
+    lat_a: float,
+    lon_a: float,
+    lat_b: float,
+    lon_b: float,
+) -> Dict[str, Any]:
+    """
+    Computes a Model 1 -> Model 3 corridor urban-growth friction multiplier psi(U_tilde).
+    Uses Model 1 pilot LULC urban-growth probabilities at origin, midpoint, and destination.
+    Explicitly marked as simulated growth-friction impedance derived from pilot LULC outputs.
+    """
+    model1_dir = BASE_DIR.parent / "model-1-lulc-urban-growth"
+    sample_pts = [
+        (float(lat_a), float(lon_a)),
+        ((float(lat_a) + float(lat_b)) / 2.0, (float(lon_a) + float(lon_b)) / 2.0),
+        (float(lat_b), float(lon_b)),
+    ]
+
+    urban_probs: List[float] = []
+    deltas: List[float] = []
+    transport = "offline_pmr_growth_estimate"
+    is_mocked = True
+
+    if (model1_dir / "ml" / "lulc_bridge.py").exists():
+        try:
+            if str(model1_dir) not in sys.path:
+                sys.path.insert(0, str(model1_dir))
+            from ml.lulc_bridge import query_lulc_context
+
+            for plat, plon in sample_pts:
+                ctx = query_lulc_context(plat, plon)
+                urban_probs.append(float(ctx.get("urban_growth_prob_2020", 0.45)))
+                deltas.append(float(ctx.get("urban_expansion_delta_1990_2020", 0.15)))
+            transport = "direct_in_process_model1"
+            is_mocked = False
+        except Exception:
+            urban_probs = []
+            deltas = []
+
+    if not urban_probs:
+        urban_probs = [0.45]
+        deltas = [0.15]
+
+    mean_u = sum(urban_probs) / len(urban_probs)
+    mean_delta = sum(deltas) / len(deltas)
+    friction_factor = round(1.0 + 0.35 * mean_u + 0.15 * max(0.0, mean_delta), 3)
+
+    return {
+        "corridor_urban_prob_2020": round(mean_u, 4),
+        "corridor_expansion_delta_1990_2020": round(mean_delta, 4),
+        "growth_friction_factor": friction_factor,
+        "integration_transport": transport,
+        "is_simulated_growth_friction": True,
+        "model1_is_pilot_exploratory": True,
+        "is_mocked": is_mocked,
+        "formula_note": "psi(U) = 1.0 + 0.35 * U_2020 + 0.15 * max(0, delta_U_1990_2020)",
+    }

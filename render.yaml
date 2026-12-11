@@ -3,12 +3,11 @@ services:
     name: geoverse-pune-api
     runtime: docker
     dockerfilePath: ./Dockerfile
-    dockerContext: .
     plan: free
-    autoDeploy: true
+    autoDeployTrigger: commit
     healthCheckPath: /api/v1/health
     envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
       - key: ALLOWED_ORIGINS
         value: "*"
-      - key: FLASK_DEBUG
-        value: "false"

@@ -4,67 +4,23 @@ let selectedPin = null;
 let selectedHorizon = 5;
 let lastPrediction = null;
 let lastMetroComparison = null;
-
-function resolveApiBase() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const paramBase = params.get("api");
-    if (paramBase === "reset") {
-      localStorage.removeItem("geoverse_api_base");
-    } else if (paramBase && /^https?:\/\//i.test(paramBase.trim())) {
-      const cleaned = paramBase.trim().replace(/\/+$/, "");
-      localStorage.setItem("geoverse_api_base", cleaned);
-      return cleaned;
-    }
-    const stored = localStorage.getItem("geoverse_api_base");
-    if (stored && /^https?:\/\//i.test(stored)) {
-      return stored.replace(/\/+$/, "");
-    }
-  } catch (_) {
-    // ignore storage access errors
-  }
-  return (window.GEOVERSE_API_BASE || "").replace(/\/+$/, "");
-}
-
-const API_BASE = resolveApiBase();
+let lulcMapInstance = null;
+let lulcLayerGroup = null;
+let lulcSummaryLoaded = false;
+let m3MapInstance = null;
+let m3NetworkLayerGroup = null;
+let m3RouteLayerGroup = null;
+let m3LocationsData = null;
+let m3Waypoints = [];
 
 function apiUrl(path) {
-  return `${API_BASE}${path}`;
+  const base = (window.GEOVERSE_API_BASE || "").replace(/\/+$/, "");
+  return `${base}${path}`;
 }
 
 function apiFetch(path, options) {
   return fetch(apiUrl(path), options);
 }
-
-async function parseJsonOrThrow(res) {
-  const ct = (res.headers.get("content-type") || "").toLowerCase();
-  if (!ct.includes("application/json")) {
-    throw new Error(`API returned HTTP ${res.status} (${ct || "non-JSON"})`);
-  }
-  return res.json();
-}
-
-// Model 3 Auxiliary Engine State
-let m3Meta = null;
-let m3MapInstance = null;
-let m3RouteLayers = [];
-let m3ClickState = 0;
-let m3DoorstepOrigin = null; // { lat, lon, stationName, firstMile }
-let m3DoorstepPreviewLayer = null;
-let m3HasInitialRun = false;
-let m3SimState = { active: false, timerId: null, marker: null, points: [], idx: 0 };
-
-const M3_CORRIDOR_1 = [
-  "PCMC", "Sant Tukaram Nagar", "Nashik Phata", "Kasarwadi", "Phugewadi",
-  "Dapodi", "Bopodi", "Khadki", "Range Hill", "Shivaji Nagar",
-  "District Court", "Kasba Peth", "Mahatma Phule Mandai", "Swargate",
-];
-const M3_CORRIDOR_2 = [
-  "Vanaz", "Anand Nagar", "Paud Phata", "S.N.D.T College", "Garware College",
-  "Deccan Gymkhana", "Chhatrapati Sambhaji Udyan", "PMC", "R.T.O Pune",
-  "Pune Railway Station", "Ruby Hall Clinic", "Bund Garden", "Yerawada",
-  "Kalyani Nagar", "Ramwadi",
-];
 
 function formatCompactINR(num) {
   if (num === null || num === undefined || Number.isNaN(Number(num))) return "—";
@@ -109,27 +65,48 @@ function formatPolicyCode(code) {
   return map[code] || String(code || "—").replace(/_/g, " ");
 }
 
-function switchTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === tabName);
+function activateSubtab(subtabId) {
+  document.querySelectorAll(".subtab-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.subtab === subtabId);
   });
-  document.querySelectorAll(".tab-panel").forEach((p) => {
-    p.classList.toggle("active", p.id === `tab-${tabName}`);
+  document.querySelectorAll(".subview-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === subtabId);
   });
-  if (tabName === "predict" && mapInstance) {
+  if (subtabId === "subview-predict" && mapInstance) {
     setTimeout(() => mapInstance.invalidateSize(), 120);
   }
-  if (tabName === "hotspots") {
+  if (subtabId === "subview-hotspots") {
     loadHotspots();
   }
-  if (tabName === "model3") {
-    ensureModel3Ready();
+  if (subtabId === "subview-scenarios") {
+    runScenarios();
   }
 }
 
 function setupTabs() {
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      if (btn.dataset.tab === "predict") {
+        if (mapInstance) setTimeout(() => mapInstance.invalidateSize(), 120);
+      }
+      if (btn.dataset.tab === "lulc") {
+        loadLulcTab();
+      }
+      if (btn.dataset.tab === "model3") {
+        initRoutingTab();
+      }
+      if (btn.dataset.tab === "benchmark") {
+        ensureM1SummaryLoaded();
+      }
+    });
+  });
+
+  document.querySelectorAll(".subtab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => activateSubtab(btn.dataset.subtab));
   });
 }
 
@@ -145,6 +122,7 @@ function getPropertyPayload() {
     forecast_horizon_years: selectedHorizon,
     rera_registered: Number(document.getElementById("rera_registered").value),
     amenities_tier: document.getElementById("amenities_tier").value,
+    include_urbanisation_boost: Boolean(document.getElementById("toggle-urban-boost")?.checked),
   };
 
   const schemeEl = document.getElementById("govt_scheme_benefit");
@@ -189,8 +167,8 @@ async function loadHealthAndBenchmarks() {
     apiFetch("/api/v1/health"),
     apiFetch("/api/v1/benchmark"),
   ]);
-  const health = await parseJsonOrThrow(healthRes);
-  const bench = await parseJsonOrThrow(benchRes);
+  const health = await healthRes.json();
+  const bench = await benchRes.json();
 
   const metrics = health.evaluation_metrics || {};
   document.getElementById("pill-model").textContent =
@@ -201,11 +179,16 @@ async function loadHealthAndBenchmarks() {
   const badge = document.getElementById("prov-badge");
   const provText = document.getElementById("provenance-text");
 
+  const provM2Badge = document.getElementById("prov-m2-badge");
   if (health.is_synthetic_training_data) {
     provPill.textContent = "SYNTHETIC PRICE DATA (REAL GEO)";
     provPill.className = "pill pill-provenance synthetic";
     banner.className = "provenance-banner";
     badge.textContent = "SYNTHETIC CALIBRATION";
+    if (provM2Badge) {
+      provM2Badge.textContent = "Calibrated Synthetic";
+      provM2Badge.className = "badge badge-info";
+    }
     provText.textContent =
       `Using documented Pune synthetic transaction data paired with real geospatial coordinates and live Model 3 transit times. ` +
       `2024 holdout: R²=${metrics.r2_score}, MAPE=${metrics.mape_pct}%. Multi-year projections compound infrastructure-driven appreciation.`;
@@ -214,6 +197,10 @@ async function loadHealthAndBenchmarks() {
     provPill.className = "pill pill-provenance real";
     banner.className = "provenance-banner real";
     badge.textContent = "REAL CSV ACTIVE";
+    if (provM2Badge) {
+      provM2Badge.textContent = "Real CSV Active";
+      provM2Badge.className = "badge badge-success";
+    }
     provText.textContent =
       `Trained on uploaded real Pune transaction CSV (${bench.dataset_summary?.total_rows || "?"} rows). ` +
       `Holdout: R²=${metrics.r2_score}, MAPE=${metrics.mape_pct}%.`;
@@ -224,41 +211,8 @@ async function loadHealthAndBenchmarks() {
 
 function renderBenchmarkTable(bench) {
   const metrics = bench.evaluation_metrics || {};
-  const ds = bench.dataset_summary || {};
   document.getElementById("bench-split-info").textContent =
     `Holdout year ${metrics.evaluation_holdout_year || "—"} (${metrics.train_samples || 0} train / ${metrics.test_samples || 0} test)`;
-
-  // Populate Tab 4 Data & Model Readiness Overview Ribbon
-  const rowsEl = document.getElementById("data-ov-rows");
-  if (rowsEl) {
-    const yrs = ds.years || [];
-    const yrSpan = yrs.length ? `${Math.min(...yrs)}–${Math.max(...yrs)}` : "—";
-    rowsEl.textContent = `${Number(ds.total_rows || 0).toLocaleString("en-IN")} rows`;
-    document.getElementById("data-ov-sub").textContent =
-      `${(ds.localities || []).length} micro-markets · ${yrSpan} · ${bench.is_synthetic_training_data ? "Synthetic + Real Geo" : "Real Uploaded CSV"}`;
-    document.getElementById("data-ov-r2").textContent =
-      `R² ${metrics.r2_score ?? "—"} · MAPE ${metrics.mape_pct ?? "—"}%`;
-    document.getElementById("data-ov-acc-sub").textContent =
-      `${bench.active_model_name || "Active Model"} · MAE ₹${Math.round(Number(metrics.mae_psf_inr || 0)).toLocaleString("en-IN")}/sf`;
-
-    const m3Net = bench.model3_network_summary || {};
-    if (m3Net.total_nodes) {
-      document.getElementById("data-ov-m3-nodes").textContent =
-        `${m3Net.total_nodes} hubs · ${m3Net.total_edges} edges`;
-      const modeSummary = Object.entries(m3Net.mode_edge_counts || {})
-        .map(([m, c]) => `${m}:${c}`)
-        .join(" · ");
-      document.getElementById("data-ov-m3-sub").textContent =
-        `${m3Net.binary_available ? "C++17 Native" : "Python Fallback"}${modeSummary ? ` · ${modeSummary}` : ""}`;
-    }
-
-    const m1 = bench.model1_status || {};
-    if (m1.status) {
-      document.getElementById("data-ov-m1-status").textContent = "Frozen";
-      document.getElementById("data-ov-m1-sub").textContent =
-        `${Number(m1.annotated_samples_target || 1340).toLocaleString("en-IN")} reference coords preserved on disk`;
-    }
-  }
 
   const tbody = document.querySelector("#benchmark-table tbody");
   tbody.innerHTML = "";
@@ -292,67 +246,11 @@ function renderBenchmarkTable(bench) {
     `;
     impContainer.appendChild(row);
   });
-
-  renderYearlyTrendsTable(bench.yearly_trends || []);
-}
-
-function renderYearlyTrendsTable(trends) {
-  const table = document.getElementById("yearly-trends-table");
-  if (!table) return;
-  const thead = table.querySelector("thead");
-  const tbody = table.querySelector("tbody");
-  if (!trends.length) {
-    thead.innerHTML = "";
-    tbody.innerHTML = '<tr><td class="subtle">No yearly trend records available.</td></tr>';
-    return;
-  }
-
-  const years = [...new Set(trends.map((r) => Number(r.year_observed)))].sort((a, b) => a - b);
-  const byLoc = {};
-  trends.forEach((r) => {
-    if (!byLoc[r.locality_name]) byLoc[r.locality_name] = {};
-    byLoc[r.locality_name][Number(r.year_observed)] = Number(r.price_per_sqft);
-  });
-
-  thead.innerHTML = `
-    <tr>
-      <th>Micro-Market</th>
-      ${years.map((y) => `<th>${escapeHtml(y)}</th>`).join("")}
-      <th>Span Growth</th>
-    </tr>
-  `;
-
-  tbody.innerHTML = "";
-  Object.keys(byLoc)
-    .sort()
-    .forEach((loc) => {
-      const vals = byLoc[loc];
-      const firstYr = years.find((y) => vals[y] !== undefined);
-      const lastYr = [...years].reverse().find((y) => vals[y] !== undefined);
-      let growthStr = "—";
-      if (firstYr !== undefined && lastYr !== undefined && firstYr !== lastYr && vals[firstYr] > 0) {
-        const pct = ((vals[lastYr] - vals[firstYr]) / vals[firstYr]) * 100;
-        growthStr = `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
-      }
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><strong>${escapeHtml(loc)}</strong></td>
-        ${years
-          .map((y) =>
-            vals[y] !== undefined
-              ? `<td>₹${Math.round(vals[y]).toLocaleString("en-IN")}</td>`
-              : `<td class="subtle">—</td>`
-          )
-          .join("")}
-        <td style="color:var(--emerald); font-weight:700;">${escapeHtml(growthStr)}</td>
-      `;
-      tbody.appendChild(tr);
-    });
 }
 
 async function loadLocalities() {
   const res = await apiFetch("/api/v1/localities");
-  const data = await parseJsonOrThrow(res);
+  const data = await res.json();
   localitiesData = data.localities || [];
 
   const select = document.getElementById("locality_name");
@@ -386,12 +284,16 @@ async function loadLocalities() {
   sumBody.innerHTML = "";
   localitiesData.forEach((loc) => {
     const tr = document.createElement("tr");
+    const u30 = loc.urban_growth_prob_2030 !== undefined
+      ? `${Math.round(Number(loc.urban_growth_prob_2030) * 100)}%`
+      : "—";
     tr.innerHTML = `
       <td><strong>${escapeHtml(loc.locality_name)}</strong></td>
       <td>${escapeHtml(loc.zone)}</td>
       <td>${loc.latest_avg_psf_inr ? "₹" + Number(loc.latest_avg_psf_inr).toLocaleString("en-IN") : "—"}</td>
       <td>${escapeHtml(loc.infrastructure_score)}/100</td>
       <td>${escapeHtml(loc.transit_accessibility_score)}/100</td>
+      <td>${escapeHtml(u30)}</td>
     `;
     sumBody.appendChild(tr);
   });
@@ -465,6 +367,10 @@ function initMap(locPayload) {
     placeSelectedPin(e.latlng.lat, e.latlng.lng);
     runPrediction();
   });
+
+  setTimeout(() => {
+    if (mapInstance) mapInstance.invalidateSize();
+  }, 150);
 }
 
 function placeSelectedPin(lat, lon) {
@@ -622,13 +528,22 @@ async function runPrediction() {
     `₹${Math.round(data.price_per_sqft_inr).toLocaleString("en-IN")}/sf · 95% PI: ${formatCompactINR(pi.lower_bound_inr)}–${formatCompactINR(pi.upper_bound_inr)}`;
 
   document.getElementById("res-gain-val").textContent = formatSignedINR(target.cumulative_gain_inr);
-  document.getElementById("res-appreciation").textContent =
-    `+${target.cumulative_gain_pct}% total · ${data.expected_annual_appreciation_pct}% CAGR`;
+  const boostBadgeHtml = data.urbanisation_boost_applied
+    ? ` <span class="pill-boost">+${escapeHtml(data.urbanisation_cagr_boost_pct)}% M1 boost</span>`
+    : "";
+  document.getElementById("res-appreciation").innerHTML =
+    `+${escapeHtml(target.cumulative_gain_pct)}% total · ${escapeHtml(data.expected_annual_appreciation_pct)}% CAGR${boostBadgeHtml}`;
 
   const acc = data.accessibility_context || {};
   document.getElementById("res-transit-score").textContent = `${acc.transit_accessibility_score} / 100`;
   document.getElementById("res-infra-sub").textContent =
     `Infra ${data.infrastructure_score}/100 · ${data.zone}`;
+  const m3SummaryEl = document.getElementById("m3-quick-summary");
+  if (m3SummaryEl) {
+    m3SummaryEl.textContent =
+      `Nearest: ${acc.nearest_station || "—"} (${acc.first_mile_distance_km ?? "—"} km) · ` +
+      `Mean hub commute: ${acc.mean_hub_travel_time_mins ?? "—"} min · Open Tab 3 for A→B commute, TSP & ψ(Ũ) friction`;
+  }
 
   // Statutory, Govt Policy & Civic Utility Context Strip
   const rrPsf = Math.round(Number(data.ready_reckoner_psf_inr || 0));
@@ -708,7 +623,62 @@ async function runPrediction() {
   }
 
   placeSelectedPin(data.latitude, data.longitude);
-  await runScenarios();
+  renderLulcContextCard(data.lulc_growth_context);
+}
+
+function formatLulcClass(cls) {
+  const names = {
+    built_up: "Built-up Urban",
+    agriculture: "Agriculture",
+    natural_vegetation: "Natural Vegetation",
+    water: "Water Body",
+    bare_sparse: "Bare / Sparse",
+  };
+  return names[cls] || String(cls || "—").replace(/_/g, " ");
+}
+
+function renderLulcContextCard(lulc) {
+  if (!lulc) return;
+  const badge = document.getElementById("res-lulc-badge");
+  const sub = document.getElementById("res-lulc-sub");
+  if (badge) {
+    badge.textContent = lulc.urban_growth_pressure_tier || "Pilot / Exploratory";
+    badge.className = "badge badge-warn";
+  }
+  if (sub && lulc.nearest_grid_point) {
+    sub.textContent = `Nearest Model 1 grid ${lulc.nearest_grid_point.anon_id} (${lulc.nearest_grid_point.distance_km} km) · ${lulc.grid_points_within_10km || 0} cells <=10km · Pilot Exploratory`;
+  }
+  const u1990 = Math.round(Number(lulc.urban_growth_prob_1990 || 0) * 100);
+  const u2020 = Math.round(Number(lulc.urban_growth_prob_2020 || 0) * 100);
+  const u2030 = Math.round(Number((lulc.urban_growth_prob_2030 ?? lulc.urban_growth_prob_2020) || 0) * 100);
+  const c2020 = formatLulcClass(lulc.dominant_lulc_2020);
+  const c2030 = formatLulcClass(lulc.dominant_lulc_2030 || lulc.dominant_lulc_2020);
+  document.getElementById("res-lulc-class").textContent = c2020 === c2030 ? c2020 : `${c2020} → ${c2030}*`;
+  document.getElementById("res-lulc-urban-delta").textContent = `${u1990}% → ${u2020}% → ${u2030}%*`;
+  document.getElementById("res-lulc-indices").textContent = `${lulc.mean_ndvi_2020 ?? "—"} / ${lulc.mean_ndbi_2020 ?? "—"}`;
+  document.getElementById("res-lulc-dem").textContent = `${lulc.elevation_m ?? "—"} m · ${lulc.slope_deg ?? "—"}°`;
+
+  const strip = document.getElementById("lulc-epoch-strip");
+  if (strip) {
+    strip.innerHTML = "";
+    const traj = lulc.trajectory_by_epoch || {};
+    ["1990", "2010", "2020", "2025", "2030"].forEach((ep) => {
+      const item = traj[ep];
+      const isFc = ep === "2025" || ep === "2030";
+      const cell = document.createElement("div");
+      cell.className = `lulc-epoch-pill${isFc ? " forecast" : ""}`;
+      if (item) {
+        const bPct = Math.round(Number(item.built_up_prob || 0) * 100);
+        cell.innerHTML =
+          `<span class="mini-label">${ep}${isFc ? "* Forecast" : ""}</span>` +
+          `<strong>${escapeHtml(formatLulcClass(item.dominant_class))}</strong>` +
+          `<span class="subtle">Built-up: ${bPct}%</span>`;
+      } else {
+        cell.innerHTML = `<span class="mini-label">${ep}${isFc ? "* Forecast" : ""}</span><strong>—</strong>`;
+      }
+      strip.appendChild(cell);
+    });
+  }
 }
 
 async function fetchAndOverlayMetro(basePayload) {
@@ -769,6 +739,7 @@ async function loadHotspots() {
       <td style="color:var(--emerald); font-weight:700;">${escapeHtml(formatSignedINR(r.cumulative_gain_inr))} (+${escapeHtml(r.cumulative_gain_pct)}%)</td>
       <td>${escapeHtml(r.expected_annual_appreciation_pct)}%</td>
       <td>${escapeHtml(r.infrastructure_score)} / ${escapeHtml(r.transit_accessibility_score)}</td>
+      <td>${r.urban_growth_prob_2020 !== undefined ? `${Math.round(Number(r.urban_growth_prob_2020) * 100)}% → ${Math.round(Number((r.urban_growth_prob_2030 ?? r.urban_growth_prob_2020) || 0) * 100)}%*` : "—"}</td>
       <td><span class="subtle">${escapeHtml(formatPolicyCode(r.govt_scheme_benefit))} · RR ₹${Math.round(Number(r.ready_reckoner_psf_inr || 0)).toLocaleString("en-IN")}</span></td>
     `;
     tr.addEventListener("click", () => jumpToLocality(r.locality_name, ptype, areaMap[ptype], horizon));
@@ -787,6 +758,7 @@ function jumpToLocality(locName, ptype, area, horizon) {
     b.classList.toggle("active", Number(b.dataset.horizon) === horizon);
   });
   document.querySelector('.tab-btn[data-tab="predict"]').click();
+  activateSubtab("subview-predict");
   runPrediction();
 }
 
@@ -895,6 +867,19 @@ function setupEventListeners() {
     }
   });
 
+  const urbanBoostToggle = document.getElementById("toggle-urban-boost");
+  if (urbanBoostToggle) {
+    urbanBoostToggle.addEventListener("change", () => runPrediction());
+  }
+
+  const m3OpenTabBtn = document.getElementById("m3-open-tab-btn");
+  if (m3OpenTabBtn) {
+    m3OpenTabBtn.addEventListener("click", () => {
+      const m3Tab = document.querySelector('.tab-btn[data-tab="model3"]');
+      if (m3Tab) m3Tab.click();
+    });
+  }
+
   document.getElementById("use-custom-coords").addEventListener("change", (e) => {
     document.getElementById("coord-fields").style.display = e.target.checked ? "grid" : "none";
   });
@@ -990,806 +975,614 @@ function setupEventListeners() {
     a.click();
     URL.revokeObjectURL(url);
   });
-
-  setupModel3EventListeners();
-}
-
-// =============================================================================
-// MODEL 3 AUXILIARY ENGINE: MULTIMODAL ROUTE OPTIMIZER & ACCESSIBILITY BRIDGE
-// =============================================================================
-
-async function loadModel3Meta() {
-  const res = await apiFetch("/api/v1/model3/meta");
-  if (!res.ok) return;
-  const ct = (res.headers.get("content-type") || "").toLowerCase();
-  if (!ct.includes("application/json")) return;
-  m3Meta = await res.json();
-
-  const engBadge = document.getElementById("m3-engine-badge");
-  if (engBadge) {
-    engBadge.textContent = m3Meta.binary_available ? "C++17 NATIVE BINARY" : "PYTHON FALLBACK MODE";
-    engBadge.className = `badge ${m3Meta.binary_available ? "badge-success" : "badge-warn"}`;
-  }
-
-  const weatherBadge = document.getElementById("m3-weather-badge");
-  if (weatherBadge && m3Meta.weather) {
-    const w = m3Meta.weather;
-    weatherBadge.textContent = w.raining
-      ? `Pune: ${w.temp}°C · Rain Penalty Active`
-      : `Pune: ${w.temp}°C · ${w.description}`;
-    weatherBadge.className = `badge ${w.raining ? "badge-warn" : "badge-info"}`;
-  }
-
-  populateModel3Selectors();
-  renderModel3HubsDirectory("");
-}
-
-function populateModel3Selectors() {
-  if (!m3Meta) return;
-  const hubs = m3Meta.locations || [];
-  const srcEl = document.getElementById("m3-source");
-  const destEl = document.getElementById("m3-destination");
-  const accEl = document.getElementById("m3-acc-target");
-  const doorstepOpt = document.getElementById("m3-doorstep-option");
-
-  if (srcEl) {
-    srcEl.innerHTML = "";
-    if (doorstepOpt) srcEl.appendChild(doorstepOpt);
-    hubs.forEach((loc) => {
-      const opt = document.createElement("option");
-      opt.value = loc;
-      opt.textContent = loc;
-      if (loc === "Baner") opt.selected = true;
-      srcEl.appendChild(opt);
-    });
-  }
-
-  if (destEl) {
-    destEl.innerHTML = "";
-    hubs.forEach((loc) => {
-      const opt = document.createElement("option");
-      opt.value = loc;
-      opt.textContent = loc;
-      if (loc === "Pune Railway Station") opt.selected = true;
-      destEl.appendChild(opt);
-    });
-  }
-
-  if (accEl) {
-    accEl.innerHTML = "";
-    if (localitiesData.length) {
-      const mmGroup = document.createElement("optgroup");
-      mmGroup.label = "Model 2 Micro-Markets";
-      localitiesData.forEach((l) => {
-        const opt = document.createElement("option");
-        opt.value = l.locality_name;
-        opt.textContent = `${l.locality_name} (${l.zone})`;
-        if (l.locality_name === "Baner") opt.selected = true;
-        mmGroup.appendChild(opt);
-      });
-      accEl.appendChild(mmGroup);
-    }
-    const hubGroup = document.createElement("optgroup");
-    hubGroup.label = `Model 3 Transit Hubs (${hubs.length})`;
-    hubs.forEach((loc) => {
-      const opt = document.createElement("option");
-      opt.value = loc;
-      opt.textContent = loc;
-      hubGroup.appendChild(opt);
-    });
-    accEl.appendChild(hubGroup);
-  }
-}
-
-function clearModel3Doorstep() {
-  m3DoorstepOrigin = null;
-  const doorstepOpt = document.getElementById("m3-doorstep-option");
-  if (doorstepOpt) doorstepOpt.style.display = "none";
-  if (m3DoorstepPreviewLayer && m3MapInstance) {
-    m3MapInstance.removeLayer(m3DoorstepPreviewLayer);
-    m3DoorstepPreviewLayer = null;
-  }
-}
-
-function applyModel3Doorstep(lat, lon, nearestData, labelPrefix = "Doorstep") {
-  const fm = nearestData.first_mile;
-  m3DoorstepOrigin = {
-    lat,
-    lon,
-    stationName: nearestData.nearest_node,
-    firstMile: fm,
-    label: labelPrefix,
-  };
-  const distLabel = fm.distance_meters < 1000
-    ? `${Math.round(fm.distance_meters)}m`
-    : `${fm.distance_km.toFixed(1)}km`;
-  const doorstepOpt = document.getElementById("m3-doorstep-option");
-  if (doorstepOpt) {
-    doorstepOpt.textContent = `${labelPrefix} (${distLabel} ${fm.mode} -> ${fm.station_name})`;
-    doorstepOpt.style.display = "block";
-  }
-  const srcEl = document.getElementById("m3-source");
-  if (srcEl) srcEl.value = "__DOORSTEP__";
-
-  if (m3MapInstance) {
-    if (m3DoorstepPreviewLayer) m3MapInstance.removeLayer(m3DoorstepPreviewLayer);
-    m3DoorstepPreviewLayer = L.polyline([[lat, lon], fm.station_coords], {
-      color: fm.mode === "Walk" ? "#059669" : "#d97706",
-      dashArray: "5, 8",
-      weight: 3.5,
-    }).addTo(m3MapInstance);
-  }
-}
-
-async function ensureModel3Ready() {
-  if (!m3Meta) {
-    await loadModel3Meta();
-  }
-  initModel3Map();
-  if (m3MapInstance) {
-    setTimeout(() => m3MapInstance.invalidateSize(), 120);
-  }
-  if (!m3HasInitialRun && m3Meta && (m3Meta.locations || []).length > 1) {
-    m3HasInitialRun = true;
-    await runModel3Route();
-    const targetVal = document.getElementById("m3-acc-target")?.value || "Baner";
-    await inspectModel3Accessibility({ location: targetVal });
-  }
-}
-
-function initModel3Map() {
-  if (typeof L === "undefined" || m3MapInstance || !m3Meta) return;
-  const el = document.getElementById("m3-map");
-  if (!el) return;
-
-  m3MapInstance = L.map("m3-map").setView([18.535, 73.845], 12);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors",
-    maxZoom: 19,
-  }).addTo(m3MapInstance);
-
-  const coords = m3Meta.coordinates || {};
-  Object.entries(coords).forEach(([name, pt]) => {
-    const marker = L.circleMarker(pt, {
-      radius: 5.5,
-      color: "#1d4ed8",
-      fillColor: "#3b82f6",
-      fillOpacity: 0.85,
-      weight: 1.5,
-    }).addTo(m3MapInstance);
-    marker.bindTooltip(escapeHtml(name));
-    marker.on("click", (e) => {
-      L.DomEvent.stopPropagation(e);
-      const clickMode = document.getElementById("m3-map-click-mode")?.value || "route";
-      if (clickMode === "access") {
-        inspectModel3Accessibility({ location: name });
-        return;
-      }
-      if (m3ClickState === 0) {
-        clearModel3Doorstep();
-        document.getElementById("m3-source").value = name;
-        m3ClickState = 1;
-        document.getElementById("m3-map-hint").textContent = `Origin set to ${name}. Click map or hub next for Destination.`;
-        marker.bindPopup(`<b>Origin:</b> ${escapeHtml(name)}<br><span class="subtle">Click destination hub next</span>`).openPopup();
-      } else {
-        document.getElementById("m3-destination").value = name;
-        m3ClickState = 0;
-        document.getElementById("m3-map-hint").textContent = `Click any location on the map to set Doorstep Origin, Destination, and Accessibility Probe`;
-        marker.bindPopup(`<b>Destination:</b> ${escapeHtml(name)}`).openPopup();
-        runModel3Route();
-      }
-    });
-  });
-
-  m3MapInstance.on("click", async (e) => {
-    const { lat, lng } = e.latlng;
-    const clickMode = document.getElementById("m3-map-click-mode")?.value || "route";
-    if (clickMode === "access") {
-      await inspectModel3Accessibility({ lat, lon: lng }, `Pin (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-      return;
-    }
-
-    try {
-      const res = await apiFetch("/api/v1/model3/nearest", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lat, lon: lng }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(data.details || data.error || "Coordinate outside Pune network");
-        return;
-      }
-
-      if (m3ClickState === 0) {
-        if (data.first_mile.distance_meters > 100) {
-          applyModel3Doorstep(lat, lng, data, "Map Doorstep");
-        } else {
-          clearModel3Doorstep();
-          document.getElementById("m3-source").value = data.nearest_node;
-        }
-        m3ClickState = 1;
-        document.getElementById("m3-map-hint").textContent = `Origin snapped to ${data.nearest_node}. Click map or hub next for Destination.`;
-        await inspectModel3Accessibility({ lat, lon: lng }, `Doorstep (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
-      } else {
-        document.getElementById("m3-destination").value = data.nearest_node;
-        m3ClickState = 0;
-        document.getElementById("m3-map-hint").textContent = `Click any location on the map to set Doorstep Origin, Destination, and Accessibility Probe`;
-        await runModel3Route();
-      }
-    } catch (err) {
-      console.error("Model 3 KD-Tree click failed:", err);
-    }
-  });
-}
-
-function clearModel3RouteLayers() {
-  stopModel3Simulation();
-  if (!m3MapInstance) return;
-  if (m3DoorstepPreviewLayer) {
-    m3MapInstance.removeLayer(m3DoorstepPreviewLayer);
-    m3DoorstepPreviewLayer = null;
-  }
-  m3RouteLayers.forEach((layer) => m3MapInstance.removeLayer(layer));
-  m3RouteLayers = [];
-}
-
-function interpolateSegmentPoints(p1, p2, mode, nextStop, stepMeters = 60) {
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(p2[0] - p1[0]);
-  const dLon = toRad(p2[1] - p1[1]);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(p1[0])) * Math.cos(toRad(p2[0])) * Math.sin(dLon / 2) ** 2;
-  const distM = 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  const steps = Math.max(2, Math.ceil(distM / stepMeters));
-  const out = [];
-  for (let i = 0; i < steps; i++) {
-    const t = i / steps;
-    out.push({
-      coords: [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])],
-      mode,
-      nextStop,
-    });
-  }
-  return out;
-}
-
-function renderModel3RouteOnMap(pathSteps, intermediateStops) {
-  clearModel3RouteLayers();
-  if (!m3MapInstance || !pathSteps || !pathSteps.length) return;
-
-  const boundsPts = [];
-  m3SimState.points = [];
-
-  for (let i = 0; i < pathSteps.length - 1; i++) {
-    const a = pathSteps[i];
-    const b = pathSteps[i + 1];
-    if (!a.coords || !b.coords) continue;
-
-    const mode = b.mode || "Bus";
-    if (mode === "Walk") {
-      const walkLine = L.polyline([a.coords, b.coords], {
-        color: "#059669",
-        weight: 4.5,
-        dashArray: "6, 8",
-      }).addTo(m3MapInstance);
-      m3RouteLayers.push(walkLine);
-    } else if (mode === "Metro") {
-      let metroColor = "#7c3aed";
-      if (M3_CORRIDOR_2.includes(a.location) && M3_CORRIDOR_2.includes(b.location)) {
-        metroColor = "#0891b2";
-      }
-      const bg = L.polyline([a.coords, b.coords], { color: metroColor, weight: 7, opacity: 0.95 }).addTo(m3MapInstance);
-      const fg = L.polyline([a.coords, b.coords], { color: "#ffffff", weight: 2.5, dashArray: "8, 12" }).addTo(m3MapInstance);
-      m3RouteLayers.push(bg, fg);
-    } else {
-      const modeColorMap = { Bus: "#d97706", Auto: "#ea580c", Cab: "#2563eb", Train: "#0e7490" };
-      const line = L.polyline([a.coords, b.coords], {
-        color: modeColorMap[mode] || "#2563eb",
-        weight: 4.5,
-        opacity: 0.9,
-      }).addTo(m3MapInstance);
-      m3RouteLayers.push(line);
-    }
-
-    m3SimState.points.push(...interpolateSegmentPoints(a.coords, b.coords, mode, b.location));
-  }
-  const lastStep = pathSteps[pathSteps.length - 1];
-  if (lastStep && lastStep.coords) {
-    m3SimState.points.push({
-      coords: lastStep.coords,
-      mode: lastStep.mode || "Arrival",
-      nextStop: lastStep.location,
-    });
-  }
-
-  pathSteps.forEach((step, idx) => {
-    if (!step.coords) return;
-    boundsPts.push(step.coords);
-    const isStart = idx === 0;
-    const isEnd = idx === pathSteps.length - 1;
-    const isVia = intermediateStops.includes(step.location);
-    if (!isStart && !isEnd && !isVia) return;
-
-    const color = isStart ? "#059669" : isEnd ? "#dc2626" : "#7c3aed";
-    const marker = L.circleMarker(step.coords, {
-      radius: isStart || isEnd ? 8 : 7,
-      color: "#ffffff",
-      weight: 2,
-      fillColor: color,
-      fillOpacity: 1,
-    }).addTo(m3MapInstance);
-    const roleLabel = isStart ? "Origin" : isEnd ? "Destination" : `Via Stop`;
-    marker.bindPopup(`<b>${escapeHtml(roleLabel)}:</b> ${escapeHtml(step.location)}`);
-    m3RouteLayers.push(marker);
-  });
-
-  if (boundsPts.length > 1) {
-    m3MapInstance.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36] });
-  }
-}
-
-async function runModel3Route() {
-  if (!m3Meta) await loadModel3Meta();
-  const srcVal = document.getElementById("m3-source").value;
-  const destVal = document.getElementById("m3-destination").value;
-  const prefVal = document.getElementById("m3-preference").value;
-  const traffic = document.getElementById("m3-traffic-toggle").checked;
-  const optimizeTSP = document.getElementById("m3-tsp-toggle").checked;
-
-  const isDoorstep = srcVal === "__DOORSTEP__" && m3DoorstepOrigin !== null;
-  const actualSource = isDoorstep ? m3DoorstepOrigin.stationName : srcVal;
-
-  const waypoints = [];
-  document.querySelectorAll(".m3-waypoint-select").forEach((sel) => {
-    if (sel.value && sel.value !== actualSource && sel.value !== destVal && !waypoints.includes(sel.value)) {
-      waypoints.push(sel.value);
-    }
-  });
-
-  if (actualSource === destVal) {
-    alert("Origin hub and destination hub cannot be the same station.");
-    return;
-  }
-
-  const res = await apiFetch("/api/v1/model3/route", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      source: actualSource,
-      destination: destVal,
-      preference: prefVal,
-      traffic,
-      waypoints,
-      optimizeTSP,
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    alert(data.details || data.error || "Route computation failed");
-    return;
-  }
-
-  // Prepend doorstep first-mile connector if active
-  const steps = [...(data.path || [])];
-  let totalTime = Number(data.totalTime || 0);
-  let totalCost = Number(data.totalCost || 0);
-  let totalCarbon = Number(data.totalCarbon || 0);
-
-  if (isDoorstep && m3DoorstepOrigin) {
-    const fm = m3DoorstepOrigin.firstMile;
-    totalTime += Number(fm.time_mins || 0);
-    totalCost += Number(fm.cost_inr || 0);
-    totalCarbon += Number(fm.carbon_units || 0);
-
-    const doorStep = {
-      location: `${m3DoorstepOrigin.label}`,
-      mode: "START",
-      coords: [m3DoorstepOrigin.lat, m3DoorstepOrigin.lon],
-    };
-    const connectorStep = {
-      location: fm.station_name,
-      mode: fm.mode,
-      coords: fm.station_coords,
-    };
-    if (steps.length > 0 && steps[0].location === fm.station_name) {
-      steps.splice(0, 1, doorStep, connectorStep);
-    } else {
-      steps.unshift(doorStep, connectorStep);
-    }
-  }
-
-  // Update Tab 3 KPIs & Telemetry
-  document.getElementById("m3-res-time").textContent = `${Math.round(totalTime)} min`;
-  document.getElementById("m3-res-time-sub").textContent =
-    data.is_simulated_traffic ? "Includes simulated rush-hour penalty" : "Uncongested graph schedule";
-
-  document.getElementById("m3-res-cost").textContent = `₹${Math.round(totalCost).toLocaleString("en-IN")}`;
-  const prefLabels = { cost: "Cheapest Fare", time: "Fastest Time", eco: "Eco-Friendly" };
-  document.getElementById("m3-res-cost-sub").textContent = `Objective: ${prefLabels[data.preference] || data.preference}`;
-
-  document.getElementById("m3-res-carbon").textContent = `${Number(totalCarbon.toFixed(1))} units`;
-  document.getElementById("m3-res-stops-sub").textContent = `${steps.length} itinerary legs`;
-
-  const tel = data.telemetry || {};
-  document.getElementById("m3-res-exec").textContent = `${Number(tel.executionTimeMs || 0).toFixed(2)} ms`;
-  document.getElementById("m3-res-telemetry-sub").textContent =
-    `${tel.nodesExpanded || 0} nodes · KD ${Number(tel.kdTreeTimeUs || 0).toFixed(1)} µs · ${tel.memoryPeakKb || 0} KB`;
-
-  document.getElementById("m3-provenance-label").textContent =
-    `Provenance: ${data.data_provenance || "unknown"}${data.is_fallback ? " (Geometric Fallback)" : ""}`;
-
-  // Render context banners
-  const bannersWrap = document.getElementById("m3-banners-wrap");
-  bannersWrap.innerHTML = "";
-  if (isDoorstep && m3DoorstepOrigin) {
-    const fm = m3DoorstepOrigin.firstMile;
-    const distTxt = fm.distance_meters < 1000 ? `${Math.round(fm.distance_meters)}m` : `${fm.distance_km.toFixed(1)} km`;
-    const div = document.createElement("div");
-    div.className = "m3-banner m3-banner-info";
-    div.innerHTML =
-      `<strong>First-Mile Feeder Connected:</strong> ${escapeHtml(m3DoorstepOrigin.label)} is ` +
-      `<strong>${escapeHtml(distTxt)}</strong> from <strong>${escapeHtml(fm.station_name)}</strong> ` +
-      `(${escapeHtml(fm.mode)}: +${escapeHtml(fm.time_mins)} min, ₹${escapeHtml(fm.cost_inr)}).`;
-    bannersWrap.appendChild(div);
-  }
-  if (data.orderedStops && data.orderedStops.length > 2) {
-    const div = document.createElement("div");
-    div.className = "m3-banner m3-banner-tsp";
-    div.innerHTML =
-      `<strong>Held-Karp TSP Optimal Stop Sequence:</strong> ` +
-      `${data.orderedStops.map((s) => escapeHtml(s)).join(" → ")}`;
-    bannersWrap.appendChild(div);
-  }
-  if (data.is_simulated_traffic && data.traffic_alert_message) {
-    const div = document.createElement("div");
-    div.className = "m3-banner m3-banner-warn";
-    div.innerHTML = `<strong>Simulated Traffic Active:</strong> ${escapeHtml(data.traffic_alert_message)}`;
-    bannersWrap.appendChild(div);
-  }
-  if (data.weather_context && data.weather_context.raining) {
-    const div = document.createElement("div");
-    div.className = "m3-banner m3-banner-warn";
-    div.innerHTML =
-      `<strong>Rain Weather Penalty Applied (${escapeHtml(data.weather_context.temp)}°C):</strong> ` +
-      `Open transport modes (Auto/Bus) weighted ×${escapeHtml(data.weather_context.penalty_applied)} in C++ graph search.`;
-    bannersWrap.appendChild(div);
-  }
-
-  // Render timeline list
-  const intermediateStops = (data.orderedStops || []).slice(1, -1);
-  const listEl = document.getElementById("m3-path-list");
-  listEl.innerHTML = "";
-  steps.forEach((step, idx) => {
-    const li = document.createElement("li");
-    li.className = `m3-path-step mode-${escapeHtml(step.mode)}`;
-    const isStart = idx === 0;
-    const isVia = intermediateStops.includes(step.location);
-    const stepText = isStart
-      ? `Start at <strong>${escapeHtml(step.location)}</strong>`
-      : isVia
-      ? `Via Stop — Arrive via <strong>${escapeHtml(step.mode)}</strong> at <strong>${escapeHtml(step.location)}</strong>`
-      : `Take <strong>${escapeHtml(step.mode)}</strong> to <strong>${escapeHtml(step.location)}</strong>`;
-    li.innerHTML = `
-      <span>${stepText}</span>
-      <span class="m3-mode-pill">${escapeHtml(step.mode)}</span>
-    `;
-    if (step.coords && m3MapInstance) {
-      li.addEventListener("mouseenter", () => m3MapInstance.panTo(step.coords, { animate: true }));
-    }
-    listEl.appendChild(li);
-  });
-
-  renderModel3RouteOnMap(steps, intermediateStops);
-}
-
-async function inspectModel3Accessibility(targetPayload, customLabel = null) {
-  const res = await apiFetch("/api/v1/model3/accessibility", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(targetPayload),
-  });
-  const acc = await res.json();
-  if (!res.ok) {
-    alert(acc.details || acc.error || "Accessibility inspection failed");
-    return;
-  }
-
-  document.getElementById("m3-acc-transport").textContent = acc.integration_transport || "model3";
-  document.getElementById("m3-acc-nearest").textContent = acc.nearest_station || "—";
-  document.getElementById("m3-acc-firstmile").textContent =
-    `${acc.first_mile_distance_km ?? "—"} km (${acc.first_mile_time_mins ?? "—"} min)`;
-  document.getElementById("m3-acc-score").textContent = `${acc.accessibility_score ?? "—"} / 100`;
-  document.getElementById("m3-acc-times").textContent =
-    `${acc.mean_travel_time_mins ?? "—"} / ${acc.min_travel_time_mins ?? "—"} min`;
-  document.getElementById("m3-acc-isochrone").textContent =
-    `${customLabel || acc.resolved_label || "Selected Location"} · ${acc.isochrone_tier || ""}`;
-
-  const grid = document.getElementById("m3-acc-hubs-grid");
-  grid.innerHTML = "";
-  const times = acc.hub_travel_times_mins || {};
-  const modes = acc.hub_primary_modes || {};
-  const costs = acc.hub_costs_inr || {};
-  Object.entries(times).forEach(([hub, mins]) => {
-    const row = document.createElement("div");
-    row.className = "m3-acc-hub-row";
-    const modeStr = modes[hub] ? `${modes[hub]}` : "Transit";
-    const costStr = costs[hub] !== undefined ? `₹${Math.round(Number(costs[hub]))}` : "";
-    row.innerHTML = `
-      <span><strong>${escapeHtml(hub)}</strong></span>
-      <span class="m3-acc-hub-meta">
-        <span class="badge badge-neutral">${escapeHtml(modeStr)}</span>
-        ${costStr ? `<span>${escapeHtml(costStr)}</span>` : ""}
-        <strong>${escapeHtml(mins)} min</strong>
-      </span>
-    `;
-    grid.appendChild(row);
-  });
-}
-
-function addModel3Waypoint(defaultStation = null) {
-  if (!m3Meta) return;
-  const container = document.getElementById("m3-waypoints-container");
-  if (!container) return;
-  if (container.children.length >= 4) {
-    alert("Maximum 4 intermediate stops supported.");
-    return;
-  }
-
-  const hubs = m3Meta.locations || [];
-  const row = document.createElement("div");
-  row.className = "m3-waypoint-row";
-  const optionsHtml = hubs
-    .map((loc) => `<option value="${escapeHtml(loc)}"${loc === defaultStation ? " selected" : ""}>${escapeHtml(loc)}</option>`)
-    .join("");
-
-  row.innerHTML = `
-    <span class="m3-waypoint-lbl">Via ${container.children.length + 1}:</span>
-    <select class="input m3-waypoint-select">${optionsHtml}</select>
-    <button type="button" class="btn btn-secondary m3-tiny-btn m3-remove-wp">Remove</button>
-  `;
-  row.querySelector(".m3-remove-wp").addEventListener("click", () => {
-    row.remove();
-    container.querySelectorAll(".m3-waypoint-row").forEach((r, idx) => {
-      const lbl = r.querySelector(".m3-waypoint-lbl");
-      if (lbl) lbl.textContent = `Via ${idx + 1}:`;
-    });
-  });
-  container.appendChild(row);
-}
-
-function startModel3Simulation() {
-  if (!m3MapInstance || !m3SimState.points.length) {
-    alert("Compute a route first to simulate the commute.");
-    return;
-  }
-  stopModel3Simulation();
-
-  m3SimState.active = true;
-  m3SimState.idx = 0;
-  document.getElementById("m3-sim-start-btn").style.display = "none";
-  document.getElementById("m3-sim-stop-btn").style.display = "inline-flex";
-  const progEl = document.getElementById("m3-sim-progress");
-  progEl.style.display = "block";
-
-  m3SimState.marker = L.circleMarker(m3SimState.points[0].coords, {
-    radius: 9,
-    color: "#ffffff",
-    weight: 3,
-    fillColor: "#2563eb",
-    fillOpacity: 1,
-  }).addTo(m3MapInstance);
-
-  m3SimState.timerId = setInterval(() => {
-    if (!m3SimState.active) return;
-    if (m3SimState.idx >= m3SimState.points.length) {
-      progEl.textContent = "Simulation complete — Arrived at destination hub.";
-      clearInterval(m3SimState.timerId);
-      m3SimState.timerId = null;
-      m3SimState.active = false;
-      document.getElementById("m3-sim-start-btn").style.display = "inline-flex";
-      document.getElementById("m3-sim-stop-btn").style.display = "none";
-      return;
-    }
-    const pt = m3SimState.points[m3SimState.idx];
-    m3SimState.marker.setLatLng(pt.coords);
-    const pct = Math.round(((m3SimState.idx + 1) / m3SimState.points.length) * 100);
-    progEl.textContent = `Live Sim ${pct}% · ${pt.mode} toward ${pt.nextStop}`;
-    m3SimState.idx++;
-  }, 85);
-}
-
-function stopModel3Simulation() {
-  m3SimState.active = false;
-  if (m3SimState.timerId) {
-    clearInterval(m3SimState.timerId);
-    m3SimState.timerId = null;
-  }
-  if (m3SimState.marker && m3MapInstance) {
-    m3MapInstance.removeLayer(m3SimState.marker);
-    m3SimState.marker = null;
-  }
-  const startBtn = document.getElementById("m3-sim-start-btn");
-  const stopBtn = document.getElementById("m3-sim-stop-btn");
-  const progEl = document.getElementById("m3-sim-progress");
-  if (startBtn) startBtn.style.display = "inline-flex";
-  if (stopBtn) stopBtn.style.display = "none";
-  if (progEl) progEl.style.display = "none";
-}
-
-function renderModel3HubsDirectory(filterText) {
-  const tbody = document.querySelector("#m3-hubs-directory-table tbody");
-  if (!tbody || !m3Meta) return;
-  const q = String(filterText || "").trim().toLowerCase();
-  const coords = m3Meta.coordinates || {};
-  const hubs = (m3Meta.locations || []).filter((name) => !q || name.toLowerCase().includes(q));
-
-  const sub = document.getElementById("m3-dir-subtitle");
-  if (sub) {
-    sub.textContent = `Showing ${hubs.length} of ${m3Meta.total_nodes || hubs.length} Pune/PCMC vertices`;
-  }
-
-  tbody.innerHTML = "";
-  hubs.forEach((name) => {
-    const pt = coords[name] || [0, 0];
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><strong>${escapeHtml(name)}</strong></td>
-      <td class="mono">${Number(pt[0]).toFixed(4)}</td>
-      <td class="mono">${Number(pt[1]).toFixed(4)}</td>
-      <td>
-        <div class="m3-dir-actions">
-          <button type="button" class="btn btn-secondary m3-tiny-btn m3-dir-route">Route</button>
-          <button type="button" class="btn btn-secondary m3-tiny-btn m3-dir-access">Access</button>
-        </div>
-      </td>
-    `;
-    tr.querySelector(".m3-dir-route").addEventListener("click", async () => {
-      switchTab("model3");
-      await ensureModel3Ready();
-      clearModel3Doorstep();
-      document.getElementById("m3-source").value = name;
-      if (document.getElementById("m3-destination").value === name) {
-        document.getElementById("m3-destination").value = name === "Pune Railway Station" ? "Swargate" : "Pune Railway Station";
-      }
-      await runModel3Route();
-    });
-    tr.querySelector(".m3-dir-access").addEventListener("click", async () => {
-      switchTab("model3");
-      await ensureModel3Ready();
-      const accEl = document.getElementById("m3-acc-target");
-      if (accEl) accEl.value = name;
-      await inspectModel3Accessibility({ location: name });
-    });
-    tbody.appendChild(tr);
-  });
-}
-
-function setupModel3EventListeners() {
-  const form = document.getElementById("m3-route-form");
-  if (form) {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await runModel3Route();
-    });
-  }
-
-  const srcEl = document.getElementById("m3-source");
-  if (srcEl) {
-    srcEl.addEventListener("change", (e) => {
-      if (e.target.value !== "__DOORSTEP__") {
-        clearModel3Doorstep();
-      }
-    });
-  }
-
-  document.getElementById("m3-add-stop-btn")?.addEventListener("click", () => addModel3Waypoint());
-  document.getElementById("m3-acc-btn")?.addEventListener("click", () => {
-    const val = document.getElementById("m3-acc-target")?.value;
-    if (val) inspectModel3Accessibility({ location: val });
-  });
-  document.getElementById("m3-acc-target")?.addEventListener("change", (e) => {
-    if (e.target.value) inspectModel3Accessibility({ location: e.target.value });
-  });
-
-  document.getElementById("m3-gps-btn")?.addEventListener("click", () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        const res = await apiFetch("/api/v1/model3/nearest", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lat, lon }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          alert(data.details || data.error || "GPS location outside Pune network bounds");
-          return;
-        }
-        applyModel3Doorstep(lat, lon, data, "Live GPS");
-        await inspectModel3Accessibility({ lat, lon }, "Live GPS Origin");
-        if (m3MapInstance) m3MapInstance.setView([lat, lon], 13);
-      },
-      () => alert("Unable to access device GPS location."),
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
-  });
-
-  document.getElementById("m3-sync-property-btn")?.addEventListener("click", async () => {
-    if (!lastPrediction) return;
-    await ensureModel3Ready();
-    const { latitude: lat, longitude: lon, locality_name: locName } = lastPrediction;
-    const res = await apiFetch("/api/v1/model3/nearest", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat, lon }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.details || data.error || "Sync failed");
-      return;
-    }
-    applyModel3Doorstep(lat, lon, data, `${locName} Property`);
-    if (document.getElementById("m3-destination").value === data.nearest_node) {
-      document.getElementById("m3-destination").value =
-        data.nearest_node === "Pune Railway Station" ? "Swargate" : "Pune Railway Station";
-    }
-    await inspectModel3Accessibility({ lat, lon }, `${locName} Property`);
-    await runModel3Route();
-  });
-
-  document.getElementById("m3-send-to-tab1-btn")?.addEventListener("click", async () => {
-    let lat, lon;
-    if (m3DoorstepOrigin) {
-      lat = m3DoorstepOrigin.lat;
-      lon = m3DoorstepOrigin.lon;
-    } else if (m3Meta) {
-      const srcName = document.getElementById("m3-source")?.value;
-      const pt = (m3Meta.coordinates || {})[srcName];
-      if (pt) [lat, lon] = pt;
-    }
-    if (lat === undefined || lon === undefined) return;
-    document.getElementById("use-custom-coords").checked = true;
-    document.getElementById("coord-fields").style.display = "grid";
-    document.getElementById("latitude").value = Number(lat).toFixed(4);
-    document.getElementById("longitude").value = Number(lon).toFixed(4);
-    switchTab("predict");
-    await runPrediction();
-  });
-
-  document.getElementById("m3-sim-start-btn")?.addEventListener("click", startModel3Simulation);
-  document.getElementById("m3-sim-stop-btn")?.addEventListener("click", stopModel3Simulation);
-
-  document.getElementById("m3-hub-filter")?.addEventListener("input", (e) => {
-    renderModel3HubsDirectory(e.target.value);
-  });
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupTabs();
   setupEventListeners();
+  await loadLocalities();
+  await loadHealthAndBenchmarks();
+  await runPrediction();
+  ensureM1SummaryLoaded();
+});
+
+const LULC_COLORS = {
+  built_up: "#ef4444",
+  agriculture: "#f59e0b",
+  natural_vegetation: "#10b981",
+  water: "#3b82f6",
+  bare_sparse: "#a16207",
+};
+
+const CORRIDOR_TO_LOCALITY = {
+  "Baner-Balewadi": "Baner",
+  "Hinjawadi IT Park": "Hinjawadi",
+  "Wakad": "Wakad",
+  "Viman Nagar-Kharadi": "Kharadi",
+  "Hadapsar-Magarpatta": "Hadapsar",
+  "Kothrud": "Kothrud",
+};
+
+function jumpToCorridorProperty(corr) {
+  const matchedLoc = CORRIDOR_TO_LOCALITY[corr.corridor_name];
+  const useCoordsEl = document.getElementById("use-custom-coords");
+  const coordFields = document.getElementById("coord-fields");
+  if (matchedLoc) {
+    useCoordsEl.checked = false;
+    coordFields.style.display = "none";
+    document.getElementById("locality_name").value = matchedLoc;
+    syncQuickChips(matchedLoc);
+  } else {
+    useCoordsEl.checked = true;
+    coordFields.style.display = "grid";
+    document.getElementById("latitude").value = Number(corr.lat).toFixed(4);
+    document.getElementById("longitude").value = Number(corr.lon).toFixed(4);
+  }
+  document.querySelector('.tab-btn[data-tab="predict"]').click();
+  activateSubtab("subview-predict");
+  runPrediction();
+}
+
+async function ensureM1SummaryLoaded() {
+  if (lulcSummaryLoaded) return;
   try {
-    await loadLocalities();
-    await loadModel3Meta();
-    await loadHealthAndBenchmarks();
-    await runPrediction();
+    const res = await apiFetch("/api/v1/lulc/summary");
+    if (res.ok) {
+      const s = await res.json();
+      lulcSummaryLoaded = true;
+      renderLulcSummary(s);
+    }
   } catch (err) {
-    console.error("GeoVerse API initialization error:", err);
-    const pill = document.getElementById("pill-model");
-    const provPill = document.getElementById("pill-provenance");
-    const badge = document.getElementById("prov-badge");
-    const provText = document.getElementById("provenance-text");
-    if (pill) pill.textContent = "Backend Starting / Unreachable";
-    if (provPill) provPill.textContent = "API STANDBY";
-    if (badge) badge.textContent = "BACKEND NOTICE";
-    if (provText) {
-      provText.textContent =
-        "Waiting for Flask + C++17 backend API (Render cold-start or proxy target not yet live). " +
-        "Once your Render service is active, refresh or append ?api=https://<your-render-service>.onrender.com";
+    console.warn("Model 1 summary preload skipped:", err);
+  }
+}
+
+async function loadLulcTab() {
+  if (typeof L !== "undefined" && !lulcMapInstance) {
+    lulcMapInstance = L.map("lulc-map").setView([18.55, 74.15], 9);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+    }).addTo(lulcMapInstance);
+    lulcLayerGroup = L.layerGroup().addTo(lulcMapInstance);
+
+    document.getElementById("lulc-epoch-select").addEventListener("change", renderLulcSurfaceMap);
+    document.getElementById("lulc-color-mode").addEventListener("change", renderLulcSurfaceMap);
+  }
+  setTimeout(() => {
+    if (lulcMapInstance) lulcMapInstance.invalidateSize();
+  }, 120);
+
+  await ensureM1SummaryLoaded();
+  await renderLulcSurfaceMap();
+}
+
+function renderLulcSummary(s) {
+  const pt = s.pilot_training || {};
+  const rd = s.readiness || {};
+  const sharesByEp = s.epoch_class_shares_pct || {};
+
+  // Outcome 1 Tab: District Built-up KPI strip
+  const urbanKpis = document.getElementById("m1-urban-kpis");
+  if (urbanKpis) {
+    const b1990 = sharesByEp["1990"]?.built_up ?? "—";
+    const b2020 = sharesByEp["2020"]?.built_up ?? "—";
+    const b2025 = sharesByEp["2025"]?.built_up ?? "—";
+    const b2030 = sharesByEp["2030"]?.built_up ?? "—";
+    urbanKpis.innerHTML = `
+      <div><span class="mini-label">1990 Built-up Share</span><strong>${escapeHtml(b1990)}%</strong></div>
+      <div><span class="mini-label">2020 Built-up Share</span><strong>${escapeHtml(b2020)}%</strong></div>
+      <div><span class="mini-label">2025* Forecast Share</span><strong>${escapeHtml(b2025)}%</strong></div>
+      <div><span class="mini-label">2030* Forecast Share</span><strong>${escapeHtml(b2030)}%</strong></div>
+    `;
+  }
+
+  // Outcome 1 Tab: Top Growth Corridors Table
+  const corrBody = document.querySelector("#m1-corridors-table tbody");
+  if (corrBody) {
+    corrBody.innerHTML = "";
+    (s.urbanisation_corridors || []).slice(0, 10).forEach((c) => {
+      const tr = document.createElement("tr");
+      tr.className = "clickable-row";
+      const p90 = Math.round(Number(c.built_up_prob_1990 || 0) * 100);
+      const p20 = Math.round(Number(c.built_up_prob_2020 || 0) * 100);
+      const p25 = Math.round(Number(c.built_up_prob_2025 || 0) * 100);
+      const p30 = Math.round(Number(c.built_up_prob_2030 || 0) * 100);
+      const d2030 = Math.round(Number(c.delta_2020_2030 || 0) * 100);
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(c.corridor_name)}</strong><div class="subtle">${escapeHtml(c.pressure_tier || "")}</div></td>
+        <td>${p90}%</td>
+        <td>${p20}%</td>
+        <td>${p25}%*</td>
+        <td><strong>${p30}%*</strong></td>
+        <td style="color:var(--emerald); font-weight:700;">+${d2030}%</td>
+        <td><span class="badge badge-info">Predict Price →</span></td>
+      `;
+      tr.addEventListener("click", () => jumpToCorridorProperty(c));
+      corrBody.appendChild(tr);
+    });
+  }
+
+  // Outcome 1 Tab: PMR Class Distribution Table (1990..2030*)
+  const tbody = document.querySelector("#m1-epoch-table tbody");
+  if (tbody) {
+    tbody.innerHTML = "";
+    Object.entries(sharesByEp).forEach(([ep, shares]) => {
+      const tr = document.createElement("tr");
+      const isFc = ep === "2025" || ep === "2030";
+      tr.innerHTML = `
+        <td><strong>${escapeHtml(ep)}${isFc ? "*" : ""}</strong>${isFc ? ' <span class="subtle">(Forecast)</span>' : ""}</td>
+        <td>${escapeHtml(shares.built_up ?? 0)}%</td>
+        <td>${escapeHtml(shares.agriculture ?? 0)}%</td>
+        <td>${escapeHtml(shares.natural_vegetation ?? 0)}%</td>
+        <td>${escapeHtml(shares.water ?? 0)}%</td>
+        <td>${escapeHtml(shares.bare_sparse ?? 0)}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Benchmark & Data Tab: Model 1 Pilot Evaluation & Protocol v2 Readiness
+  const badge = document.getElementById("m1-readiness-badge");
+  if (badge) {
+    badge.textContent = `Confirmatory: ${rd.overall_decision || "BLOCKED"}`;
+    badge.className = rd.overall_decision === "READY" ? "badge badge-success" : "badge badge-warn";
+  }
+  const subEl = document.getElementById("m1-pilot-subtitle");
+  if (subEl) {
+    subEl.textContent =
+      `Pilot ${pt.selected_model || "RandomForest"} · Trained on ${pt.t1_samples || "?"} T1 pts, blind-tested on ${pt.gold_samples || "?"} Gold pts`;
+  }
+
+  const kpis = document.getElementById("m1-pilot-kpis");
+  if (kpis) {
+    kpis.innerHTML = `
+      <div><span class="mini-label">Pilot Gold Accuracy</span><strong>${pt.gold_accuracy ? (Number(pt.gold_accuracy) * 100).toFixed(1) + "%" : "—"}</strong></div>
+      <div><span class="mini-label">Pilot Macro-F1 / κ</span><strong>${pt.gold_macro_f1 ?? "—"} / ${pt.gold_cohens_kappa ?? "—"}</strong></div>
+      <div><span class="mini-label">PMR Grid Surface</span><strong>${s.total_pmr_grid_points || 0} pts × 6 epochs</strong></div>
+      <div><span class="mini-label">Predictor Features</span><strong>${pt.feature_count || 230} cols (Landsat + DEM)</strong></div>
+    `;
+  }
+
+  const rdList = document.getElementById("m1-readiness-list");
+  if (rdList) {
+    rdList.innerHTML = "";
+    (rd.checklist || []).forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "route-step-row";
+      const ok = item.status === "PASS";
+      row.innerHTML = `
+        <div><strong>${escapeHtml(item.gate)}</strong><div class="subtle">${escapeHtml(item.current)}</div></div>
+        <span class="badge ${ok ? "badge-success" : "badge-warn"}">${escapeHtml(item.status)}</span>
+      `;
+      rdList.appendChild(row);
+    });
+  }
+}
+
+async function renderLulcSurfaceMap() {
+  if (!lulcMapInstance || !lulcLayerGroup) return;
+  const epoch = document.getElementById("lulc-epoch-select").value;
+  const mode = document.getElementById("lulc-color-mode").value;
+  const res = await apiFetch(`/api/v1/lulc/surface?epoch=${encodeURIComponent(epoch)}&limit=1340`);
+  if (!res.ok) return;
+  const payload = await res.json();
+
+  const fcBadge = document.getElementById("lulc-forecast-badge");
+  if (fcBadge) {
+    if (payload.is_forecast) {
+      fcBadge.textContent = `Exploratory Forecast ${epoch}*`;
+      fcBadge.className = "badge badge-warn";
+    } else {
+      fcBadge.textContent = `Historical Landsat ${epoch}`;
+      fcBadge.className = "badge badge-info";
     }
   }
-});
+
+  lulcLayerGroup.clearLayers();
+  (payload.points || []).forEach((pt) => {
+    let color = LULC_COLORS[pt.pred_class] || "#64748b";
+    if (mode === "delta") {
+      const d = Number(pt.urban_delta || 0);
+      color = d >= 0.25 ? "#dc2626" : d >= 0.10 ? "#f97316" : d >= 0.02 ? "#eab308" : "#3b82f6";
+    }
+    L.circleMarker([pt.lat, pt.lon], {
+      radius: 4,
+      color: color,
+      fillColor: color,
+      fillOpacity: 0.78,
+      weight: 1,
+    })
+      .bindTooltip(
+        `${escapeHtml(pt.anon_id)} (${escapeHtml(epoch)}${payload.is_forecast ? "*" : ""})<br/>` +
+        `Class: <b>${escapeHtml(formatLulcClass(pt.pred_class))}</b><br/>` +
+        `Built-up prob: ${Math.round(pt.built_up_prob * 100)}% · Δ90→${escapeHtml(epoch.slice(2))}: ${(pt.urban_delta >= 0 ? "+" : "") + Math.round(pt.urban_delta * 100)}%<br/>` +
+        `NDVI: ${pt.dry_ndvi} · Elev: ${pt.elevation_m} m`
+      )
+      .addTo(lulcLayerGroup);
+  });
+}
+
+const MODE_COLORS = {
+  Metro: "#7c3aed",
+  Bus: "#2563eb",
+  Auto: "#f59e0b",
+  Cab: "#059669",
+  Walk: "#64748b",
+  Train: "#dc2626",
+  START: "#0f172a",
+};
+
+function renderWaypointChips() {
+  const wrap = document.getElementById("m3-waypoints-chips");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  m3Waypoints.forEach((wp) => {
+    const chip = document.createElement("span");
+    chip.className = "chip active";
+    chip.innerHTML = `${escapeHtml(wp)} <button type="button" class="chip-remove" aria-label="Remove stop">×</button>`;
+    chip.querySelector(".chip-remove").addEventListener("click", async () => {
+      m3Waypoints = m3Waypoints.filter((item) => item !== wp);
+      renderWaypointChips();
+      await runModel3Route();
+    });
+    wrap.appendChild(chip);
+  });
+}
+
+function renderM3NetworkNodes() {
+  if (!m3NetworkLayerGroup || !m3LocationsData) return;
+  m3NetworkLayerGroup.clearLayers();
+  const coords = m3LocationsData.coordinates || {};
+  Object.entries(coords).forEach(([name, pt]) => {
+    L.circleMarker(pt, {
+      radius: 4,
+      color: "#475569",
+      fillColor: "#94a3b8",
+      fillOpacity: 0.72,
+      weight: 1,
+    })
+      .bindPopup(
+        `<strong>${escapeHtml(name)}</strong><br/>` +
+        `<button type="button" class="chip" onclick="window.__setM3Node('source', ${JSON.stringify(name).replace(/"/g, "&quot;")})">Set Origin</button> ` +
+        `<button type="button" class="chip" onclick="window.__setM3Node('destination', ${JSON.stringify(name).replace(/"/g, "&quot;")})">Set Dest</button>`
+      )
+      .bindTooltip(escapeHtml(name))
+      .addTo(m3NetworkLayerGroup);
+  });
+}
+
+window.__setM3Node = async (field, name) => {
+  const el = document.getElementById(field === "source" ? "m3-source" : "m3-destination");
+  if (!el) return;
+  el.value = name;
+  if (m3MapInstance) m3MapInstance.closePopup();
+  await runModel3Route();
+};
+
+function syncPropertyToAccessibilityInputs() {
+  if (!lastPrediction) return;
+  const latEl = document.getElementById("m3-acc-lat");
+  const lonEl = document.getElementById("m3-acc-lon");
+  if (latEl && lonEl && lastPrediction.latitude && lastPrediction.longitude) {
+    latEl.value = Number(lastPrediction.latitude).toFixed(4);
+    lonEl.value = Number(lastPrediction.longitude).toFixed(4);
+  }
+}
+
+async function runModel3Accessibility() {
+  const latEl = document.getElementById("m3-acc-lat");
+  const lonEl = document.getElementById("m3-acc-lon");
+  if (!latEl || !lonEl) return;
+  const lat = Number(latEl.value);
+  const lon = Number(lonEl.value);
+  if (Number.isNaN(lat) || Number.isNaN(lon)) return;
+
+  const [nearRes, accRes] = await Promise.all([
+    apiFetch("/api/v1/m3/nearest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lat, lon }),
+    }),
+    apiFetch("/api/v1/m3/accessibility", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lat, lon, include_growth_friction: true }),
+    }),
+  ]);
+
+  if (nearRes.ok) {
+    const nearData = await nearRes.json();
+    document.getElementById("m3-acc-nearest").textContent = nearData.nearest_node || nearData.nearest || "—";
+    const kdUs = nearData.kdTreeTimeUs;
+    document.getElementById("m3-acc-kdtree").textContent = kdUs !== undefined ? `${Number(kdUs).toFixed(1)} µs` : "fallback";
+  }
+
+  if (accRes.ok) {
+    const accData = await accRes.json();
+    document.getElementById("m3-acc-score").textContent = `${accData.accessibility_score ?? "—"} / 100`;
+    document.getElementById("m3-acc-firstmile").textContent = `${accData.first_mile_distance_km ?? "—"} km (${accData.first_mile_time_mins ?? "—"} min)`;
+    document.getElementById("m3-acc-tier").textContent =
+      `${accData.isochrone_tier || ""} · Mean Hub Commute: ${accData.mean_travel_time_mins ?? "—"} min`;
+
+    const tbody = document.querySelector("#m3-hub-table tbody");
+    if (tbody) {
+      tbody.innerHTML = "";
+      const times = accData.hub_travel_times_mins || {};
+      const costs = accData.hub_costs_inr || {};
+      const modes = accData.hub_primary_modes || {};
+      Object.entries(times).forEach(([hub, mins]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(hub)}</strong></td>
+          <td>${escapeHtml(mins)} min</td>
+          <td>₹${Math.round(Number(costs[hub] || 0))}</td>
+          <td><span class="badge badge-info">${escapeHtml(modes[hub] || "Transit")}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+  } else {
+    const err = await accRes.json().catch(() => ({}));
+    document.getElementById("m3-acc-tier").textContent = err.error || "Coordinates outside PMR envelope";
+  }
+}
+
+async function initRoutingTab() {
+  if (typeof L !== "undefined" && !m3MapInstance) {
+    m3MapInstance = L.map("m3-route-map").setView([18.525, 73.855], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+    }).addTo(m3MapInstance);
+    m3NetworkLayerGroup = L.layerGroup().addTo(m3MapInstance);
+    m3RouteLayerGroup = L.layerGroup().addTo(m3MapInstance);
+
+    document.getElementById("m3-route-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await runModel3Route();
+    });
+    ["m3-source", "m3-destination", "m3-preference", "m3-traffic-toggle", "m3-growth-toggle", "m3-tsp-toggle"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", runModel3Route);
+    });
+    document.getElementById("m3-swap-btn")?.addEventListener("click", async () => {
+      const s = document.getElementById("m3-source");
+      const d = document.getElementById("m3-destination");
+      if (!s || !d) return;
+      [s.value, d.value] = [d.value, s.value];
+      await runModel3Route();
+    });
+    document.getElementById("m3-add-stop-btn")?.addEventListener("click", async () => {
+      const viaVal = document.getElementById("m3-via")?.value;
+      const src = document.getElementById("m3-source")?.value;
+      const dst = document.getElementById("m3-destination")?.value;
+      if (viaVal && viaVal !== src && viaVal !== dst && !m3Waypoints.includes(viaVal)) {
+        m3Waypoints.push(viaVal);
+        renderWaypointChips();
+        await runModel3Route();
+      }
+    });
+    document.getElementById("m3-sync-prop-btn")?.addEventListener("click", async () => {
+      syncPropertyToAccessibilityInputs();
+      await runModel3Accessibility();
+    });
+    document.getElementById("m3-acc-btn")?.addEventListener("click", runModel3Accessibility);
+    document.getElementById("m3-jump-predict-btn")?.addEventListener("click", () => {
+      const dst = document.getElementById("m3-destination")?.value;
+      const coords = m3LocationsData?.coordinates?.[dst];
+      if (!coords) return;
+      const matched = localitiesData.find((l) => l.name.toLowerCase() === dst.toLowerCase());
+      const useCoordsEl = document.getElementById("use-custom-coords");
+      const coordFields = document.getElementById("coord-fields");
+      if (matched) {
+        useCoordsEl.checked = false;
+        coordFields.style.display = "none";
+        document.getElementById("locality_name").value = matched.name;
+        syncQuickChips(matched.name);
+      } else {
+        useCoordsEl.checked = true;
+        coordFields.style.display = "grid";
+        document.getElementById("latitude").value = Number(coords[0]).toFixed(4);
+        document.getElementById("longitude").value = Number(coords[1]).toFixed(4);
+      }
+      document.querySelector('.tab-btn[data-tab="predict"]').click();
+      activateSubtab("subview-predict");
+      runPrediction();
+    });
+  }
+  setTimeout(() => {
+    if (m3MapInstance) m3MapInstance.invalidateSize();
+  }, 150);
+
+  if (!m3LocationsData) {
+    const [res, healthRes] = await Promise.all([
+      apiFetch("/api/v1/m3/locations"),
+      apiFetch("/api/v1/m3/health").catch(() => null),
+    ]);
+    if (!res.ok) return;
+    m3LocationsData = await res.json();
+    const locs = m3LocationsData.locations || [];
+    const srcSel = document.getElementById("m3-source");
+    const viaSel = document.getElementById("m3-via");
+    const dstSel = document.getElementById("m3-destination");
+    srcSel.innerHTML = "";
+    dstSel.innerHTML = "";
+    viaSel.innerHTML = '<option value="">Select via stop to add...</option>';
+
+    const preferredOrigin =
+      (lastPrediction?.accessibility_context?.nearest_station &&
+        locs.includes(lastPrediction.accessibility_context.nearest_station) &&
+        lastPrediction.accessibility_context.nearest_station) ||
+      (lastPrediction?.locality_name && locs.includes(lastPrediction.locality_name) && lastPrediction.locality_name) ||
+      "Baner";
+
+    locs.forEach((name) => {
+      const o1 = document.createElement("option");
+      o1.value = name;
+      o1.textContent = name;
+      if (name === preferredOrigin) o1.selected = true;
+      srcSel.appendChild(o1);
+
+      const o2 = document.createElement("option");
+      o2.value = name;
+      o2.textContent = name;
+      if (name === "Pune Railway Station") o2.selected = true;
+      dstSel.appendChild(o2);
+
+      const o3 = document.createElement("option");
+      o3.value = name;
+      o3.textContent = name;
+      viaSel.appendChild(o3);
+    });
+
+    const w = m3LocationsData.weather || {};
+    const rainNote = w.raining
+      ? ' · <span class="m3-weather-alert">Rain active: C++ engine penalizes open Walk/Auto legs</span>'
+      : "";
+    document.getElementById("m3-weather-strip").innerHTML =
+      `<strong>Pune Live Weather:</strong> ${escapeHtml(w.temp ?? 25)}°C (${escapeHtml(w.description || "Clear")})${rainNote} · ` +
+      `<span class="subtle">${escapeHtml(m3LocationsData.total_nodes || 63)} Pune/PCMC multimodal transit nodes loaded</span>`;
+
+    if (healthRes && healthRes.ok) {
+      const h = await healthRes.json();
+      const engBadge = document.getElementById("m3-engine-badge");
+      if (engBadge) {
+        engBadge.textContent = h.binary_available ? "C++17 Engine Active" : "Fallback Mode";
+        engBadge.className = h.binary_available ? "badge badge-success" : "badge badge-warn";
+      }
+    }
+
+    renderM3NetworkNodes();
+    syncPropertyToAccessibilityInputs();
+    await Promise.all([runModel3Route(), runModel3Accessibility()]);
+  } else {
+    renderM3NetworkNodes();
+    syncPropertyToAccessibilityInputs();
+    if (lastPrediction?.accessibility_context?.nearest_station) {
+      const near = lastPrediction.accessibility_context.nearest_station;
+      const srcSel = document.getElementById("m3-source");
+      if (srcSel && (m3LocationsData.locations || []).includes(near) && srcSel.value !== near) {
+        srcSel.value = near;
+      }
+    }
+    await runModel3Route();
+  }
+}
+
+async function runModel3Route() {
+  if (!m3LocationsData) return;
+  const source = document.getElementById("m3-source").value;
+  const destination = document.getElementById("m3-destination").value;
+  const viaSingle = document.getElementById("m3-via").value;
+  const preference = document.getElementById("m3-preference").value;
+  const traffic = document.getElementById("m3-traffic-toggle").checked;
+  const futureGrowth = document.getElementById("m3-growth-toggle").checked;
+  const optimizeTSP = Boolean(document.getElementById("m3-tsp-toggle")?.checked ?? true);
+
+  const waypoints = [...m3Waypoints];
+  if (viaSingle && viaSingle !== source && viaSingle !== destination && !waypoints.includes(viaSingle)) {
+    waypoints.push(viaSingle);
+  }
+
+  const payload = {
+    source,
+    destination,
+    preference,
+    traffic,
+    future_growth_friction: futureGrowth,
+    waypoints,
+    optimizeTSP,
+  };
+
+  const res = await apiFetch("/api/v1/m3/route", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById("m3-itinerary-sub").textContent = data.error || "Routing error";
+    document.getElementById("m3-telemetry-stats").textContent = `Route note: ${data.error || "Invalid pair"}`;
+    return;
+  }
+
+  document.getElementById("m3-res-time").textContent = `${data.totalTime ?? "—"} min`;
+  document.getElementById("m3-res-cost").textContent = `₹${Math.round(Number(data.totalCost || 0))}`;
+  document.getElementById("m3-res-carbon").textContent = `${Number(data.totalCarbon || 0).toFixed(2)} kg`;
+  const path = data.path || [];
+  document.getElementById("m3-res-stops").textContent = `${path.length} stops`;
+  document.getElementById("m3-res-prov").textContent = data.data_provenance || "c_plus_plus_graph";
+
+  const g = data.future_growth_context;
+  if (g) {
+    document.getElementById("m3-res-time-sub").textContent = `Baseline: ${g.baseline_time_mins} min`;
+    document.getElementById("m3-res-friction").textContent = `×${g.growth_friction_factor}`;
+    document.getElementById("m3-res-friction-sub").textContent =
+      `Corridor Ũ₂₀₂₀=${Math.round(g.corridor_urban_prob_2020 * 100)}% (Δ+${Math.round(g.corridor_expansion_delta_1990_2020 * 100)}%)`;
+  } else {
+    document.getElementById("m3-res-time-sub").textContent = traffic ? "With simulated rush traffic" : "Baseline unimpeded graph";
+    document.getElementById("m3-res-friction").textContent = "Off (×1.00)";
+    document.getElementById("m3-res-friction-sub").textContent = "Enable Model 1 ψ(Ũ) toggle on left";
+  }
+
+  const telemetryEl = document.getElementById("m3-telemetry-stats");
+  if (telemetryEl) {
+    const tel = data.telemetry || {};
+    const ms = tel.executionTimeMs ?? data.executionTimeMs ?? "—";
+    const nodes = tel.nodesExpanded ?? data.nodesExpanded ?? "—";
+    const memStr = tel.memoryPeakKb !== undefined ? ` · Peak RAM: ${tel.memoryPeakKb} KB` : "";
+    const trafficTag = data.trafficAlert ? " · Simulated Rush-Hour Traffic Applied" : "";
+    telemetryEl.textContent = `A* Execution: ${ms} ms · Graph Vertices Expanded: ${nodes}${memStr}${trafficTag}`;
+  }
+  const tspEl = document.getElementById("m3-tsp-order");
+  if (tspEl) {
+    const stops = data.orderedStops || [];
+    tspEl.textContent = stops.length > 2 ? `TSP Order: ${stops.join(" → ")}` : "";
+  }
+
+  // Draw route on Leaflet map
+  const coords = m3LocationsData.coordinates || {};
+  if (m3RouteLayerGroup) {
+    m3RouteLayerGroup.clearLayers();
+    const latlngs = [];
+    for (let i = 0; i < path.length; i++) {
+      const step = path[i];
+      const pt = coords[step.location];
+      if (!pt) continue;
+      latlngs.push(pt);
+      const isEnd = i === 0 || i === path.length - 1;
+      L.circleMarker(pt, {
+        radius: isEnd ? 8 : 5.5,
+        color: isEnd ? "#0f172a" : (MODE_COLORS[step.mode] || "#2563eb"),
+        fillColor: isEnd ? "#ef4444" : (MODE_COLORS[step.mode] || "#3b82f6"),
+        fillOpacity: 0.95,
+      })
+        .bindTooltip(`${i + 1}. ${escapeHtml(step.location)} (${escapeHtml(step.mode)})`)
+        .addTo(m3RouteLayerGroup);
+      if (i > 0 && coords[path[i - 1].location]) {
+        L.polyline([coords[path[i - 1].location], pt], {
+          color: MODE_COLORS[step.mode] || "#2563eb",
+          weight: 5,
+          opacity: 0.92,
+        }).addTo(m3RouteLayerGroup);
+      }
+    }
+    if (latlngs.length > 1) {
+      m3MapInstance.fitBounds(latlngs, { padding: [36, 36] });
+    }
+  }
+
+  document.getElementById("m3-itinerary-sub").textContent = `${source} → ${destination} (${path.length} nodes)`;
+  const listEl = document.getElementById("m3-itinerary-list");
+  listEl.innerHTML = "";
+  path.forEach((step, idx) => {
+    const row = document.createElement("div");
+    row.className = "route-step-row";
+    row.innerHTML = `
+      <div><strong>${idx + 1}. ${escapeHtml(step.location)}</strong></div>
+      <span class="badge badge-info">${escapeHtml(step.mode)}</span>
+    `;
+    listEl.appendChild(row);
+  });
+}

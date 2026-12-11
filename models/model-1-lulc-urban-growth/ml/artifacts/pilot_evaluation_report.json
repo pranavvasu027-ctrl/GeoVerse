@@ -1,0 +1,1586 @@
+{
+  "timestamp_utc": "2026-12-11T19:36:46.245401+00:00",
+  "mode": "pilot_exploratory",
+  "dataset_summary": {
+    "t1_samples": 471,
+    "t1_epoch_rows": 1880,
+    "t1_stats": {
+      "samples_in_store": 472,
+      "valid_definite_epochs": 1880,
+      "skipped_unavailable": 2,
+      "skipped_abstain": 6,
+      "skipped_invalid": 0
+    },
+    "t1_class_counts": {
+      "agriculture": 624,
+      "bare_sparse": 407,
+      "natural_vegetation": 342,
+      "water": 267,
+      "built_up": 240
+    },
+    "gold_samples": 250,
+    "gold_epoch_rows": 1000,
+    "gold_stats": {
+      "samples_in_store": 250,
+      "valid_definite_epochs": 1000,
+      "skipped_unavailable": 0,
+      "skipped_abstain": 0,
+      "skipped_invalid": 0
+    },
+    "gold_class_counts": {
+      "agriculture": 418,
+      "bare_sparse": 304,
+      "built_up": 117,
+      "natural_vegetation": 104,
+      "water": 57
+    },
+    "feature_count": 230,
+    "post_valid_coverage_pct": 100.0,
+    "dry_valid_coverage_pct": 100.0,
+    "dem_valid_coverage_pct": 100.0
+  },
+  "cv_weighting_selection": {
+    "scores": {
+      "balanced": 0.6407,
+      "unweighted": 0.6444
+    },
+    "selected_balanced": false
+  },
+  "t1_spatial_group_cv_5fold": {
+    "LogisticRegression": {
+      "accuracy": 0.6218,
+      "balanced_accuracy": 0.6215,
+      "macro_f1": 0.6234,
+      "weighted_f1": 0.6136,
+      "cohens_kappa": 0.5048,
+      "log_loss": 1.1043,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.6099,
+          "recall": 0.7292,
+          "f1": 0.6642,
+          "support": 624
+        },
+        "bare_sparse": {
+          "precision": 0.5371,
+          "recall": 0.5332,
+          "f1": 0.5351,
+          "support": 407
+        },
+        "built_up": {
+          "precision": 0.6855,
+          "recall": 0.7083,
+          "f1": 0.6967,
+          "support": 240
+        },
+        "natural_vegetation": {
+          "precision": 0.4672,
+          "recall": 0.3129,
+          "f1": 0.3748,
+          "support": 342
+        },
+        "water": {
+          "precision": 0.8696,
+          "recall": 0.824,
+          "f1": 0.8462,
+          "support": 267
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            455,
+            71,
+            36,
+            47,
+            15
+          ],
+          [
+            110,
+            217,
+            16,
+            58,
+            6
+          ],
+          [
+            42,
+            19,
+            170,
+            8,
+            1
+          ],
+          [
+            115,
+            86,
+            23,
+            107,
+            11
+          ],
+          [
+            24,
+            11,
+            3,
+            9,
+            220
+          ]
+        ]
+      }
+    },
+    "RandomForest": {
+      "accuracy": 0.6505,
+      "balanced_accuracy": 0.6271,
+      "macro_f1": 0.6444,
+      "weighted_f1": 0.642,
+      "cohens_kappa": 0.5365,
+      "log_loss": 1.0504,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.6167,
+          "recall": 0.8301,
+          "f1": 0.7077,
+          "support": 624
+        },
+        "bare_sparse": {
+          "precision": 0.5697,
+          "recall": 0.5725,
+          "f1": 0.5711,
+          "support": 407
+        },
+        "built_up": {
+          "precision": 0.7044,
+          "recall": 0.5958,
+          "f1": 0.6456,
+          "support": 240
+        },
+        "natural_vegetation": {
+          "precision": 0.555,
+          "recall": 0.3392,
+          "f1": 0.4211,
+          "support": 342
+        },
+        "water": {
+          "precision": 0.9726,
+          "recall": 0.7978,
+          "f1": 0.8765,
+          "support": 267
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            518,
+            54,
+            27,
+            20,
+            5
+          ],
+          [
+            109,
+            233,
+            13,
+            52,
+            0
+          ],
+          [
+            70,
+            22,
+            143,
+            5,
+            0
+          ],
+          [
+            122,
+            87,
+            16,
+            116,
+            1
+          ],
+          [
+            21,
+            13,
+            4,
+            16,
+            213
+          ]
+        ]
+      }
+    },
+    "ExtraTrees": {
+      "accuracy": 0.6399,
+      "balanced_accuracy": 0.6213,
+      "macro_f1": 0.6377,
+      "weighted_f1": 0.6317,
+      "cohens_kappa": 0.5228,
+      "log_loss": 1.0575,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.6031,
+          "recall": 0.8061,
+          "f1": 0.69,
+          "support": 624
+        },
+        "bare_sparse": {
+          "precision": 0.5455,
+          "recall": 0.5602,
+          "f1": 0.5527,
+          "support": 407
+        },
+        "built_up": {
+          "precision": 0.7062,
+          "recall": 0.6208,
+          "f1": 0.6608,
+          "support": 240
+        },
+        "natural_vegetation": {
+          "precision": 0.5528,
+          "recall": 0.3216,
+          "f1": 0.4067,
+          "support": 342
+        },
+        "water": {
+          "precision": 0.9771,
+          "recall": 0.7978,
+          "f1": 0.8784,
+          "support": 267
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            503,
+            69,
+            29,
+            19,
+            4
+          ],
+          [
+            113,
+            228,
+            14,
+            52,
+            0
+          ],
+          [
+            65,
+            21,
+            149,
+            5,
+            0
+          ],
+          [
+            130,
+            87,
+            14,
+            110,
+            1
+          ],
+          [
+            23,
+            13,
+            5,
+            13,
+            213
+          ]
+        ]
+      }
+    },
+    "HistGradientBoosting": {
+      "accuracy": 0.6298,
+      "balanced_accuracy": 0.6179,
+      "macro_f1": 0.6306,
+      "weighted_f1": 0.624,
+      "cohens_kappa": 0.5125,
+      "log_loss": 1.2491,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.62,
+          "recall": 0.774,
+          "f1": 0.6885,
+          "support": 624
+        },
+        "bare_sparse": {
+          "precision": 0.528,
+          "recall": 0.5332,
+          "f1": 0.5306,
+          "support": 407
+        },
+        "built_up": {
+          "precision": 0.7109,
+          "recall": 0.625,
+          "f1": 0.6652,
+          "support": 240
+        },
+        "natural_vegetation": {
+          "precision": 0.4615,
+          "recall": 0.3333,
+          "f1": 0.3871,
+          "support": 342
+        },
+        "water": {
+          "precision": 0.9483,
+          "recall": 0.824,
+          "f1": 0.8818,
+          "support": 267
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            483,
+            76,
+            25,
+            34,
+            6
+          ],
+          [
+            100,
+            217,
+            20,
+            68,
+            2
+          ],
+          [
+            59,
+            19,
+            150,
+            12,
+            0
+          ],
+          [
+            118,
+            92,
+            14,
+            114,
+            4
+          ],
+          [
+            19,
+            7,
+            2,
+            19,
+            220
+          ]
+        ]
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.6356,
+      "balanced_accuracy": 0.6217,
+      "macro_f1": 0.6344,
+      "weighted_f1": 0.6291,
+      "cohens_kappa": 0.5199,
+      "log_loss": 1.029,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.6226,
+          "recall": 0.7853,
+          "f1": 0.6945,
+          "support": 624
+        },
+        "bare_sparse": {
+          "precision": 0.5533,
+          "recall": 0.5479,
+          "f1": 0.5506,
+          "support": 407
+        },
+        "built_up": {
+          "precision": 0.7,
+          "recall": 0.6125,
+          "f1": 0.6533,
+          "support": 240
+        },
+        "natural_vegetation": {
+          "precision": 0.4516,
+          "recall": 0.3275,
+          "f1": 0.3797,
+          "support": 342
+        },
+        "water": {
+          "precision": 0.9612,
+          "recall": 0.8352,
+          "f1": 0.8938,
+          "support": 267
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            490,
+            59,
+            23,
+            47,
+            5
+          ],
+          [
+            96,
+            223,
+            22,
+            65,
+            1
+          ],
+          [
+            64,
+            21,
+            147,
+            8,
+            0
+          ],
+          [
+            118,
+            93,
+            16,
+            112,
+            3
+          ],
+          [
+            19,
+            7,
+            2,
+            16,
+            223
+          ]
+        ]
+      }
+    },
+    "Ensemble_TopTrees": {
+      "accuracy": 0.65,
+      "balanced_accuracy": 0.6326,
+      "macro_f1": 0.6474,
+      "weighted_f1": 0.6427,
+      "cohens_kappa": 0.5376,
+      "log_loss": 0.9666,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.6258,
+          "recall": 0.8093,
+          "f1": 0.7058,
+          "support": 624
+        },
+        "bare_sparse": {
+          "precision": 0.562,
+          "recall": 0.5676,
+          "f1": 0.5648,
+          "support": 407
+        },
+        "built_up": {
+          "precision": 0.7171,
+          "recall": 0.6125,
+          "f1": 0.6607,
+          "support": 240
+        },
+        "natural_vegetation": {
+          "precision": 0.5132,
+          "recall": 0.3421,
+          "f1": 0.4105,
+          "support": 342
+        },
+        "water": {
+          "precision": 0.9694,
+          "recall": 0.8315,
+          "f1": 0.8952,
+          "support": 267
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            505,
+            62,
+            21,
+            31,
+            5
+          ],
+          [
+            100,
+            231,
+            20,
+            56,
+            0
+          ],
+          [
+            67,
+            18,
+            147,
+            8,
+            0
+          ],
+          [
+            116,
+            92,
+            15,
+            117,
+            2
+          ],
+          [
+            19,
+            8,
+            2,
+            16,
+            222
+          ]
+        ]
+      }
+    }
+  },
+  "selected_model_by_t1_cv": "Ensemble_TopTrees",
+  "gold_blind_evaluation": {
+    "LogisticRegression": {
+      "accuracy": 0.716,
+      "balanced_accuracy": 0.7423,
+      "macro_f1": 0.7114,
+      "weighted_f1": 0.7191,
+      "cohens_kappa": 0.6055,
+      "log_loss": 0.8589,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.7985,
+          "recall": 0.7871,
+          "f1": 0.7928,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.7449,
+          "recall": 0.5954,
+          "f1": 0.6618,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.7143,
+          "recall": 0.641,
+          "f1": 0.6757,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.4451,
+          "recall": 0.7404,
+          "f1": 0.556,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.806,
+          "recall": 0.9474,
+          "f1": 0.871,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            329,
+            46,
+            13,
+            24,
+            6
+          ],
+          [
+            36,
+            181,
+            17,
+            66,
+            4
+          ],
+          [
+            28,
+            9,
+            75,
+            5,
+            0
+          ],
+          [
+            17,
+            7,
+            0,
+            77,
+            3
+          ],
+          [
+            2,
+            0,
+            0,
+            1,
+            54
+          ]
+        ]
+      }
+    },
+    "RandomForest": {
+      "accuracy": 0.726,
+      "balanced_accuracy": 0.7032,
+      "macro_f1": 0.7002,
+      "weighted_f1": 0.7228,
+      "cohens_kappa": 0.6082,
+      "log_loss": 0.8665,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.7521,
+          "recall": 0.8565,
+          "f1": 0.8009,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.7837,
+          "recall": 0.6316,
+          "f1": 0.6995,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.7037,
+          "recall": 0.4872,
+          "f1": 0.5758,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.5,
+          "recall": 0.6635,
+          "f1": 0.5702,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.8333,
+          "recall": 0.8772,
+          "f1": 0.8547,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            358,
+            33,
+            11,
+            12,
+            4
+          ],
+          [
+            47,
+            192,
+            12,
+            51,
+            2
+          ],
+          [
+            47,
+            12,
+            57,
+            1,
+            0
+          ],
+          [
+            23,
+            7,
+            1,
+            69,
+            4
+          ],
+          [
+            1,
+            1,
+            0,
+            5,
+            50
+          ]
+        ]
+      }
+    },
+    "ExtraTrees": {
+      "accuracy": 0.724,
+      "balanced_accuracy": 0.7041,
+      "macro_f1": 0.7046,
+      "weighted_f1": 0.7209,
+      "cohens_kappa": 0.605,
+      "log_loss": 0.8617,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.7469,
+          "recall": 0.8541,
+          "f1": 0.7969,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.7746,
+          "recall": 0.6217,
+          "f1": 0.6898,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.6941,
+          "recall": 0.5043,
+          "f1": 0.5842,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.5074,
+          "recall": 0.6635,
+          "f1": 0.575,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.8772,
+          "recall": 0.8772,
+          "f1": 0.8772,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            357,
+            37,
+            9,
+            12,
+            3
+          ],
+          [
+            48,
+            189,
+            16,
+            49,
+            2
+          ],
+          [
+            48,
+            10,
+            59,
+            0,
+            0
+          ],
+          [
+            25,
+            7,
+            1,
+            69,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            6,
+            50
+          ]
+        ]
+      }
+    },
+    "HistGradientBoosting": {
+      "accuracy": 0.69,
+      "balanced_accuracy": 0.6876,
+      "macro_f1": 0.6702,
+      "weighted_f1": 0.6914,
+      "cohens_kappa": 0.5639,
+      "log_loss": 0.9269,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.7534,
+          "recall": 0.8038,
+          "f1": 0.7778,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.7458,
+          "recall": 0.5789,
+          "f1": 0.6519,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.7215,
+          "recall": 0.4872,
+          "f1": 0.5816,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.4023,
+          "recall": 0.6731,
+          "f1": 0.5036,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.7846,
+          "recall": 0.8947,
+          "f1": 0.8361,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            336,
+            39,
+            11,
+            26,
+            6
+          ],
+          [
+            50,
+            176,
+            9,
+            66,
+            3
+          ],
+          [
+            41,
+            10,
+            57,
+            9,
+            0
+          ],
+          [
+            18,
+            9,
+            2,
+            70,
+            5
+          ],
+          [
+            1,
+            2,
+            0,
+            3,
+            51
+          ]
+        ]
+      }
+    },
+    "XGBoost": {
+      "accuracy": 0.706,
+      "balanced_accuracy": 0.7049,
+      "macro_f1": 0.6895,
+      "weighted_f1": 0.7063,
+      "cohens_kappa": 0.585,
+      "log_loss": 0.8196,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.7494,
+          "recall": 0.8086,
+          "f1": 0.7779,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.7824,
+          "recall": 0.6151,
+          "f1": 0.6888,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.6747,
+          "recall": 0.4786,
+          "f1": 0.56,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.439,
+          "recall": 0.6923,
+          "f1": 0.5373,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.8413,
+          "recall": 0.9298,
+          "f1": 0.8833,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            338,
+            34,
+            15,
+            25,
+            6
+          ],
+          [
+            45,
+            187,
+            11,
+            59,
+            2
+          ],
+          [
+            46,
+            10,
+            56,
+            5,
+            0
+          ],
+          [
+            21,
+            8,
+            1,
+            72,
+            2
+          ],
+          [
+            1,
+            0,
+            0,
+            3,
+            53
+          ]
+        ]
+      }
+    },
+    "Ensemble_TopTrees": {
+      "accuracy": 0.72,
+      "balanced_accuracy": 0.708,
+      "macro_f1": 0.6996,
+      "weighted_f1": 0.7186,
+      "cohens_kappa": 0.602,
+      "log_loss": 0.7976,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.7521,
+          "recall": 0.8421,
+          "f1": 0.7946,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.789,
+          "recall": 0.6151,
+          "f1": 0.6913,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.7342,
+          "recall": 0.4957,
+          "f1": 0.5918,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.4645,
+          "recall": 0.6923,
+          "f1": 0.556,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.8361,
+          "recall": 0.8947,
+          "f1": 0.8644,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            352,
+            33,
+            10,
+            18,
+            5
+          ],
+          [
+            45,
+            187,
+            10,
+            59,
+            3
+          ],
+          [
+            48,
+            9,
+            58,
+            2,
+            0
+          ],
+          [
+            22,
+            7,
+            1,
+            72,
+            2
+          ],
+          [
+            1,
+            1,
+            0,
+            4,
+            51
+          ]
+        ]
+      }
+    }
+  },
+  "selected_model_gold_by_epoch": {
+    "2020": {
+      "n": 250,
+      "accuracy": 0.748,
+      "macro_f1": 0.7232
+    },
+    "2000": {
+      "n": 250,
+      "accuracy": 0.724,
+      "macro_f1": 0.7069
+    },
+    "2010": {
+      "n": 250,
+      "accuracy": 0.752,
+      "macro_f1": 0.7419
+    },
+    "1990": {
+      "n": 250,
+      "accuracy": 0.656,
+      "macro_f1": 0.6207
+    }
+  },
+  "selected_model_gold_by_share_bin": {
+    "50-75": {
+      "n": 28,
+      "accuracy": 0.2143,
+      "macro_f1": 0.2135
+    },
+    ">=75": {
+      "n": 972,
+      "accuracy": 0.7346,
+      "macro_f1": 0.7135
+    }
+  },
+  "selected_model_gold_trajectory_anomalies": {
+    "evaluated_points": 250,
+    "anomalous_trajectory_points": 17,
+    "anomaly_rate": 0.068
+  },
+  "top_25_features_rf": [
+    {
+      "feature": "dem_range_5x5",
+      "importance": 0.03211
+    },
+    {
+      "feature": "dem_std_5x5",
+      "importance": 0.02788
+    },
+    {
+      "feature": "slope_deg",
+      "importance": 0.02308
+    },
+    {
+      "feature": "post_mndwi_m3",
+      "importance": 0.01477
+    },
+    {
+      "feature": "cummean_mndwi_max_c",
+      "importance": 0.01464
+    },
+    {
+      "feature": "elevation_m",
+      "importance": 0.01428
+    },
+    {
+      "feature": "mndwi_mean_c",
+      "importance": 0.01413
+    },
+    {
+      "feature": "post_mndwi_m5",
+      "importance": 0.01258
+    },
+    {
+      "feature": "post_swir1_m3",
+      "importance": 0.01225
+    },
+    {
+      "feature": "post_mndwi_c",
+      "importance": 0.01199
+    },
+    {
+      "feature": "mndwi_max_c",
+      "importance": 0.01033
+    },
+    {
+      "feature": "tpi_5x5",
+      "importance": 0.01025
+    },
+    {
+      "feature": "dry_mndwi_m5",
+      "importance": 0.00973
+    },
+    {
+      "feature": "mndwi_min_c",
+      "importance": 0.00918
+    },
+    {
+      "feature": "post_swir1_c",
+      "importance": 0.00883
+    },
+    {
+      "feature": "post_nir_m3",
+      "importance": 0.00858
+    },
+    {
+      "feature": "dry_ndbi_m5",
+      "importance": 0.0085
+    },
+    {
+      "feature": "post_swir2_c",
+      "importance": 0.00849
+    },
+    {
+      "feature": "dry_ndmi_m5",
+      "importance": 0.00842
+    },
+    {
+      "feature": "post_swir2_m5",
+      "importance": 0.00817
+    },
+    {
+      "feature": "cummean_albedo_mean_c",
+      "importance": 0.00813
+    },
+    {
+      "feature": "dry_mndwi_m3",
+      "importance": 0.0079
+    },
+    {
+      "feature": "dry_swir2_swir1_ratio",
+      "importance": 0.00781
+    },
+    {
+      "feature": "post_swir1_m5",
+      "importance": 0.00762
+    },
+    {
+      "feature": "aspect_cos",
+      "importance": 0.00748
+    }
+  ],
+  "retrospective_4epoch_ablation": {
+    "note": "Retrospective 4-epoch context (uses t-1 and t+1 jointly; historical reconstruction only, non-causal).",
+    "gold_ensemble_metrics": {
+      "accuracy": 0.728,
+      "balanced_accuracy": 0.7165,
+      "macro_f1": 0.7006,
+      "weighted_f1": 0.7287,
+      "cohens_kappa": 0.6158,
+      "log_loss": 0.7642,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.778,
+          "recall": 0.8469,
+          "f1": 0.811,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.817,
+          "recall": 0.6316,
+          "f1": 0.7124,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.6813,
+          "recall": 0.5299,
+          "f1": 0.5962,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.4379,
+          "recall": 0.6442,
+          "f1": 0.5214,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.803,
+          "recall": 0.9298,
+          "f1": 0.8618,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            354,
+            32,
+            10,
+            16,
+            6
+          ],
+          [
+            33,
+            192,
+            18,
+            58,
+            3
+          ],
+          [
+            41,
+            6,
+            62,
+            8,
+            0
+          ],
+          [
+            27,
+            5,
+            1,
+            67,
+            4
+          ],
+          [
+            0,
+            0,
+            0,
+            4,
+            53
+          ]
+        ]
+      }
+    }
+  },
+  "epoch_invariant_ablation": {
+    "note": "Epoch-invariant pure spectral + seasonal phenology + texture + DEM features (removes epoch_num / 1990 flags).",
+    "feature_count": 206,
+    "gold_ensemble_metrics": {
+      "accuracy": 0.711,
+      "balanced_accuracy": 0.6983,
+      "macro_f1": 0.6893,
+      "weighted_f1": 0.711,
+      "cohens_kappa": 0.5904,
+      "log_loss": 0.8076,
+      "per_class": {
+        "agriculture": {
+          "precision": 0.7505,
+          "recall": 0.8278,
+          "f1": 0.7873,
+          "support": 418
+        },
+        "bare_sparse": {
+          "precision": 0.7932,
+          "recall": 0.6184,
+          "f1": 0.695,
+          "support": 304
+        },
+        "built_up": {
+          "precision": 0.6628,
+          "recall": 0.4872,
+          "f1": 0.5616,
+          "support": 117
+        },
+        "natural_vegetation": {
+          "precision": 0.4423,
+          "recall": 0.6635,
+          "f1": 0.5308,
+          "support": 104
+        },
+        "water": {
+          "precision": 0.85,
+          "recall": 0.8947,
+          "f1": 0.8718,
+          "support": 57
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "agriculture",
+          "bare_sparse",
+          "built_up",
+          "natural_vegetation",
+          "water"
+        ],
+        "matrix": [
+          [
+            346,
+            29,
+            19,
+            21,
+            3
+          ],
+          [
+            47,
+            188,
+            8,
+            58,
+            3
+          ],
+          [
+            45,
+            10,
+            57,
+            4,
+            1
+          ],
+          [
+            23,
+            9,
+            1,
+            69,
+            2
+          ],
+          [
+            0,
+            1,
+            1,
+            4,
+            51
+          ]
+        ]
+      }
+    },
+    "by_epoch": {
+      "2020": {
+        "n": 250,
+        "accuracy": 0.728,
+        "macro_f1": 0.7017
+      },
+      "2000": {
+        "n": 250,
+        "accuracy": 0.708,
+        "macro_f1": 0.6835
+      },
+      "2010": {
+        "n": 250,
+        "accuracy": 0.748,
+        "macro_f1": 0.7448
+      },
+      "1990": {
+        "n": 250,
+        "accuracy": 0.66,
+        "macro_f1": 0.6239
+      }
+    }
+  },
+  "active_learning_top_15_t1": [
+    {
+      "al_rank": 1,
+      "anon_id": "T2-0278",
+      "al_acquisition_score": 0.8584,
+      "mean_margin_unc": 0.9698349479009827,
+      "mean_disagreement": 0.625,
+      "pred_2020": "natural_vegetation",
+      "pred_1990": "bare_sparse",
+      "batch_100": "Group 1"
+    },
+    {
+      "al_rank": 2,
+      "anon_id": "T2-0243",
+      "al_acquisition_score": 0.8529,
+      "mean_margin_unc": 0.9057793690541884,
+      "mean_disagreement": 0.7083333333333334,
+      "pred_2020": "built_up",
+      "pred_1990": "agriculture",
+      "batch_100": "Group 2"
+    },
+    {
+      "al_rank": 3,
+      "anon_id": "T2-0436",
+      "al_acquisition_score": 0.8518,
+      "mean_margin_unc": 0.9515018878002098,
+      "mean_disagreement": 0.6666666666666666,
+      "pred_2020": "bare_sparse",
+      "pred_1990": "natural_vegetation",
+      "batch_100": "Group 2"
+    },
+    {
+      "al_rank": 4,
+      "anon_id": "T2-0193",
+      "al_acquisition_score": 0.7996,
+      "mean_margin_unc": 0.8975379563855249,
+      "mean_disagreement": 0.5,
+      "pred_2020": "built_up",
+      "pred_1990": "agriculture",
+      "batch_100": "Group 2"
+    },
+    {
+      "al_rank": 5,
+      "anon_id": "T2-0480",
+      "al_acquisition_score": 0.7898,
+      "mean_margin_unc": 0.8586005573835849,
+      "mean_disagreement": 0.29166666666666663,
+      "pred_2020": "bare_sparse",
+      "pred_1990": "built_up",
+      "batch_100": "Group 1"
+    },
+    {
+      "al_rank": 6,
+      "anon_id": "T2-0464",
+      "al_acquisition_score": 0.7788,
+      "mean_margin_unc": 0.9383945458335442,
+      "mean_disagreement": 0.5,
+      "pred_2020": "agriculture",
+      "pred_1990": "built_up",
+      "batch_100": "Group 5"
+    },
+    {
+      "al_rank": 7,
+      "anon_id": "T2-0227",
+      "al_acquisition_score": 0.7751,
+      "mean_margin_unc": 0.874423665518334,
+      "mean_disagreement": 0.5,
+      "pred_2020": "built_up",
+      "pred_1990": "built_up",
+      "batch_100": "Group 4"
+    },
+    {
+      "al_rank": 8,
+      "anon_id": "T2-0294",
+      "al_acquisition_score": 0.7745,
+      "mean_margin_unc": 0.8392898602982972,
+      "mean_disagreement": 0.5416666666666666,
+      "pred_2020": "bare_sparse",
+      "pred_1990": "water",
+      "batch_100": "Group 3"
+    },
+    {
+      "al_rank": 9,
+      "anon_id": "T2-0233",
+      "al_acquisition_score": 0.7628,
+      "mean_margin_unc": 0.8063320204356834,
+      "mean_disagreement": 0.4583333333333333,
+      "pred_2020": "agriculture",
+      "pred_1990": "agriculture",
+      "batch_100": "Group 1"
+    },
+    {
+      "al_rank": 10,
+      "anon_id": "T2-0465",
+      "al_acquisition_score": 0.7583,
+      "mean_margin_unc": 0.8697939008911113,
+      "mean_disagreement": 0.5,
+      "pred_2020": "built_up",
+      "pred_1990": "agriculture",
+      "batch_100": "Group 3"
+    },
+    {
+      "al_rank": 11,
+      "anon_id": "T2-0425",
+      "al_acquisition_score": 0.7521,
+      "mean_margin_unc": 0.8266203605197731,
+      "mean_disagreement": 0.5416666666666667,
+      "pred_2020": "natural_vegetation",
+      "pred_1990": "bare_sparse",
+      "batch_100": "Group 6"
+    },
+    {
+      "al_rank": 12,
+      "anon_id": "T2-0289",
+      "al_acquisition_score": 0.7492,
+      "mean_margin_unc": 0.7841425580607947,
+      "mean_disagreement": 0.41666666666666663,
+      "pred_2020": "agriculture",
+      "pred_1990": "bare_sparse",
+      "batch_100": "Group 1"
+    },
+    {
+      "al_rank": 13,
+      "anon_id": "T2-0232",
+      "al_acquisition_score": 0.7489,
+      "mean_margin_unc": 0.7849322406775541,
+      "mean_disagreement": 0.41666666666666663,
+      "pred_2020": "bare_sparse",
+      "pred_1990": "bare_sparse",
+      "batch_100": "Group 2"
+    },
+    {
+      "al_rank": 14,
+      "anon_id": "T2-0175",
+      "al_acquisition_score": 0.7462,
+      "mean_margin_unc": 0.824100400749159,
+      "mean_disagreement": 0.45833333333333337,
+      "pred_2020": "built_up",
+      "pred_1990": "built_up",
+      "batch_100": "Group 6"
+    },
+    {
+      "al_rank": 15,
+      "anon_id": "T2-0487",
+      "al_acquisition_score": 0.745,
+      "mean_margin_unc": 0.84362319390062,
+      "mean_disagreement": 0.5,
+      "pred_2020": "natural_vegetation",
+      "pred_1990": "natural_vegetation",
+      "batch_100": "Group 5"
+    }
+  ],
+  "artifacts": {
+    "raw_features_csv": "D:\\Geoverse\\models\\model-1-lulc-urban-growth\\ml\\artifacts\\pune_manifest_raw_features.csv",
+    "checkpoint_joblib": "D:\\Geoverse\\models\\model-1-lulc-urban-growth\\ml\\artifacts\\model1_pilot_checkpoint.joblib",
+    "gold_predictions_csv": "D:\\Geoverse\\models\\model-1-lulc-urban-growth\\ml\\artifacts\\gold_predictions_pilot.csv",
+    "active_learning_csv": "D:\\Geoverse\\models\\model-1-lulc-urban-growth\\ml\\artifacts\\active_learning_t1_queue.csv"
+  }
+}

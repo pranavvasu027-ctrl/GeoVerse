@@ -82,8 +82,15 @@ models/model-1-lulc-urban-growth/labeling_app/exports/gold_annotated_export_vali
 supabase/.temp/
 supabase/.branches/
 
-# Local archive kits, Model 1 ML extraction caches & deployment build dirs
-*.zip
-models/model-1-lulc-urban-growth/ml/artifacts/
-.netlify/
+# Local documentation archives, kits & heavy raw satellite feature caches
+WhatsApp Chat with Geo AI industrial project/
+WhatsApp Chat with Geo AI industrial project.zip
+models/model-1-friend-kit.zip
+models/model-1-member3-kit.zip
+models/model-1-lulc-urban-growth/ml/artifacts/raw_epoch_*.csv
+models/model-1-lulc-urban-growth/ml/artifacts/pune_manifest_raw_features.csv
+models/model-1-lulc-urban-growth/ml/artifacts/stac_scenes_cache.json
+models/model-1-lulc-urban-growth/ml/artifacts/dem_features_cache.csv
+models/model-1-lulc-urban-growth/ml/artifacts/gold_predictions_pilot.csv
+models/model-1-lulc-urban-growth/ml/artifacts/active_learning_t1_queue.csv
 netlify-dist/

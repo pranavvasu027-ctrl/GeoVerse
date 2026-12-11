@@ -53,12 +53,6 @@ from valuation_model import (
     VALID_AMENITIES_TIERS,
     compute_normalized_infra_score,
 )
-from model3_bridge import (
-    get_model3_metadata,
-    compute_route as compute_model3_route,
-    resolve_nearest_station as resolve_model3_nearest,
-    get_accessibility_profile as get_model3_accessibility,
-)
 
 app = Flask(
     __name__,
@@ -129,7 +123,13 @@ def health():
             "feature_importances": valuation_model.feature_importances,
             "dataset_summary": valuation_model.dataset_summary,
             "localities_count": len(LOCALITIES),
+            "model1_service_url": valuation_model.lulc_client.service_url,
             "model3_service_url": valuation_model.accessibility_client.service_url,
+            "model_integration_status": {
+                "model1_lulc": "pilot_exploratory_connected",
+                "model2_valuation": "active",
+                "model3_transit": "connected",
+            },
             "data_provenance": (
                 "trained_on_documented_synthetic_dataset"
                 if is_synthetic
@@ -196,6 +196,7 @@ def get_localities():
             infra = compute_normalized_infra_score(dist_m, dist_it, commercial, schools, hospitals, dist_hwy)
 
         transit_ctx = valuation_model.accessibility_client.get_transit_features(lat, lon)
+        lulc_ctx = valuation_model.lulc_client.get_lulc_indicators(lat, lon)
 
         localities_list.append({
             "locality_name": name,
@@ -221,6 +222,16 @@ def get_localities():
             "nearest_transit_station": transit_ctx["nearest_transit_station"],
             "isochrone_tier": transit_ctx["isochrone_tier"],
             "integration_transport": transit_ctx["integration_transport"],
+            "dominant_lulc_2020": lulc_ctx.get("dominant_lulc_2020"),
+            "dominant_lulc_2030": lulc_ctx.get("dominant_lulc_2030"),
+            "urban_growth_prob_2020": lulc_ctx.get("urban_growth_prob_2020"),
+            "urban_growth_prob_2025": lulc_ctx.get("urban_growth_prob_2025"),
+            "urban_growth_prob_2030": lulc_ctx.get("urban_growth_prob_2030"),
+            "urban_expansion_delta_1990_2020": lulc_ctx.get("urban_expansion_delta_1990_2020"),
+            "projected_expansion_delta_2020_2030": lulc_ctx.get("projected_expansion_delta_2020_2030"),
+            "mean_ndvi_2020": lulc_ctx.get("mean_ndvi_2020"),
+            "elevation_m": lulc_ctx.get("elevation_m"),
+            "lulc_integration_transport": lulc_ctx.get("integration_transport"),
             "latest_avg_psf_inr": latest_psf_by_loc.get(name),
             "latest_avg_rr_psf_inr": latest_rr_by_loc.get(name, default_rr),
         })
@@ -257,7 +268,6 @@ def get_benchmark():
         except Exception:
             yearly_trends = []
 
-    m3_meta = get_model3_metadata()
     with model_lock:
         is_synthetic = valuation_model.data_source_type != "real_user_csv"
         payload = {
@@ -268,18 +278,6 @@ def get_benchmark():
             "dataset_summary": valuation_model.dataset_summary,
             "is_synthetic_training_data": is_synthetic,
             "yearly_trends": yearly_trends,
-            "model3_network_summary": {
-                "total_nodes": m3_meta["total_nodes"],
-                "total_edges": m3_meta["total_edges"],
-                "mode_edge_counts": m3_meta["mode_edge_counts"],
-                "binary_available": m3_meta["binary_available"],
-                "engine_mode": m3_meta["engine_mode"],
-            },
-            "model1_status": {
-                "status": "frozen_reference_ready",
-                "annotated_samples_target": 1340,
-                "notes": "Model 1 (LULC Earth Observation) is preserved frozen on disk while Model 2 + Model 3 serve active property & transit analytics.",
-            },
         }
     return jsonify(payload), 200
 
@@ -428,65 +426,92 @@ def retrain():
         return jsonify({"error": "Retraining failed"}), 500
 
 
-# =============================================================================
-# Model 3 Auxiliary Engine REST Endpoints (Route Optimizer + KD-Tree + Access)
-# =============================================================================
+@app.route("/api/v1/lulc/summary", methods=["GET"])
+def lulc_summary():
+    """Returns Model 1 LULC summary, epoch shares, and readiness status."""
+    with model_lock:
+        data = valuation_model.lulc_client.get_summary()
+    return jsonify(data), 200
 
 
-@app.route("/api/v1/model3/meta", methods=["GET"])
-def model3_meta():
+@app.route("/api/v1/lulc/surface", methods=["GET"])
+def lulc_surface():
+    """Returns Model 1 spatial surface points for the requested epoch."""
     try:
-        return jsonify(get_model3_metadata()), 200
-    except Exception:
-        app.logger.exception("Failed to load Model 3 metadata")
-        return jsonify({"error": "Failed to load Model 3 metadata"}), 500
+        epoch = int(request.args.get("epoch", 2020))
+        limit = int(request.args.get("limit", 1340))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid epoch or limit parameter"}), 400
+    with model_lock:
+        data = valuation_model.lulc_client.get_surface_points(epoch=epoch, limit=limit)
+    return jsonify(data), 200
 
 
-@app.route("/api/v1/model3/nearest", methods=["POST"])
-def model3_nearest():
+@app.route("/api/v1/lulc/query", methods=["POST"])
+def lulc_query():
+    """Queries Model 1 LULC & 1990->2020 urban expansion context for (lat, lon)."""
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Invalid or missing JSON payload"}), 400
     try:
-        res = resolve_model3_nearest(payload.get("lat"), payload.get("lon"))
-        return jsonify(res), 200
-    except ValueError as e:
-        return jsonify({"error": "Input validation error", "details": str(e)}), 400
-    except Exception:
-        app.logger.exception("Model 3 nearest-station lookup failed")
-        return jsonify({"error": "Model 3 nearest-station lookup failed"}), 500
+        lat = float(payload.get("lat"))
+        lon = float(payload.get("lon"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Valid numeric 'lat' and 'lon' are required"}), 400
+    if not (17.8 <= lat <= 19.5 and 73.0 <= lon <= 75.3):
+        return jsonify({"error": f"Coordinates ({lat}, {lon}) outside Pune District envelope"}), 400
+    with model_lock:
+        data = valuation_model.lulc_client.get_lulc_indicators(lat, lon)
+    return jsonify(data), 200
 
 
-@app.route("/api/v1/model3/route", methods=["POST"])
-def model3_route():
+@app.route("/api/v1/m3/locations", methods=["GET"])
+def m3_locations():
+    """Returns Model 3 63-node transit graph locations, coordinates & weather."""
+    from model3_proxy import fetch_model3_locations
+    data, code = fetch_model3_locations()
+    return jsonify(data), code
+
+
+@app.route("/api/v1/m3/route", methods=["POST"])
+def m3_route():
+    """Executes Model 3 C++ A*/TSP routing with optional Model 1 growth friction."""
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Invalid or missing JSON payload"}), 400
-    try:
-        res = compute_model3_route(payload)
-        return jsonify(res), 200
-    except ValueError as e:
-        return jsonify({"error": "Route validation error", "details": str(e)}), 400
-    except LookupError as e:
-        return jsonify({"error": str(e)}), 404
-    except Exception:
-        app.logger.exception("Model 3 route calculation failed")
-        return jsonify({"error": "Model 3 route calculation failed"}), 500
+    from model3_proxy import compute_model3_route
+    data, code = compute_model3_route(payload)
+    return jsonify(data), code
 
 
-@app.route("/api/v1/model3/accessibility", methods=["POST"])
-def model3_accessibility():
+@app.route("/api/v1/m3/nearest", methods=["POST"])
+def m3_nearest():
+    """Finds nearest Pune/PCMC transit node using Model 3 C++ KD-Tree."""
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify({"error": "Invalid or missing JSON payload"}), 400
-    try:
-        res = get_model3_accessibility(payload, accessibility_client=valuation_model.accessibility_client)
-        return jsonify(res), 200
-    except ValueError as e:
-        return jsonify({"error": "Accessibility validation error", "details": str(e)}), 400
-    except Exception:
-        app.logger.exception("Model 3 accessibility lookup failed")
-        return jsonify({"error": "Model 3 accessibility lookup failed"}), 500
+    from model3_proxy import compute_model3_nearest
+    data, code = compute_model3_nearest(payload)
+    return jsonify(data), code
+
+
+@app.route("/api/v1/m3/accessibility", methods=["POST"])
+def m3_accessibility():
+    """Computes Model 3 regional hub travel times and composite accessibility score."""
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Invalid or missing JSON payload"}), 400
+    from model3_proxy import compute_model3_accessibility
+    data, code = compute_model3_accessibility(payload)
+    return jsonify(data), code
+
+
+@app.route("/api/v1/m3/health", methods=["GET"])
+def m3_health():
+    """Returns Model 3 C++ binary availability and node count."""
+    from model3_proxy import fetch_model3_health
+    data, code = fetch_model3_health()
+    return jsonify(data), code
 
 
 if __name__ == "__main__":

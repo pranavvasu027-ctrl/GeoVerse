@@ -65,6 +65,7 @@ from real_geo_data import (
 )
 from data_processing import haversine_km, nearest_distance, enrich_dataframe_with_transit
 from accessibility_client import AccessibilityClient
+from lulc_client import LULCClient
 
 MODEL_CHECKPOINT_PATH = DATA_DIR / "model_checkpoint.joblib"
 MODEL_FORMAT_VERSION = "geoverse_m2_v2.2"
@@ -392,10 +393,12 @@ class PropertyValuationModel:
     def __init__(
         self,
         model_path: Optional[Path] = None,
-        accessibility_client: Optional[AccessibilityClient] = None
+        accessibility_client: Optional[AccessibilityClient] = None,
+        lulc_client: Optional[LULCClient] = None,
     ):
         self.model_path = Path(model_path) if model_path else MODEL_CHECKPOINT_PATH
         self.accessibility_client = accessibility_client or AccessibilityClient()
+        self.lulc_client = lulc_client or LULCClient()
         self.pipeline: Optional[Any] = None
         self.metrics: Dict[str, Any] = {}
         self.model_comparison: List[Dict[str, Any]] = []
@@ -998,6 +1001,18 @@ class PropertyValuationModel:
             annual_growth_rate = float(self.real_growth_rate)
         else:
             annual_growth_rate = 0.04 + (infra_score / 100.0) * 0.07
+
+        loc_lat_val = round(float(feat_df["_resolved_lat"].iloc[0]), 6)
+        loc_lon_val = round(float(feat_df["_resolved_lon"].iloc[0]), 6)
+        lulc_ctx = self.lulc_client.get_lulc_indicators(loc_lat_val, loc_lon_val)
+        use_urban_boost = bool(property_data.get("include_urbanisation_boost", False))
+        urban_cagr_boost = 0.0
+        if use_urban_boost:
+            u_delta_30 = max(0.0, float(lulc_ctx.get("projected_expansion_delta_2020_2030", 0.0)))
+            u_prob_30 = max(0.0, float(lulc_ctx.get("urban_growth_prob_2030", 0.0)))
+            urban_cagr_boost = min(0.022, 0.07 * u_delta_30 + 0.01 * u_prob_30)
+            annual_growth_rate += urban_cagr_boost
+
         future_1yr = round(adjusted_price * (1.0 + annual_growth_rate), 0)
         base_year = int(feat_df["year_observed"].iloc[0])
 
@@ -1036,8 +1051,8 @@ class PropertyValuationModel:
         return {
             "locality_name": feat_df["_resolved_locality"].iloc[0],
             "zone": feat_df["zone"].iloc[0],
-            "latitude": round(float(feat_df["_resolved_lat"].iloc[0]), 6),
-            "longitude": round(float(feat_df["_resolved_lon"].iloc[0]), 6),
+            "latitude": loc_lat_val,
+            "longitude": loc_lon_val,
             "valuation_year": base_year,
             "property_type": feat_df["property_type"].iloc[0],
             "area_sqft": area,
@@ -1079,6 +1094,14 @@ class PropertyValuationModel:
                 "is_mocked": transit_ctx["is_mocked"],
             },
             "feature_contributions": explanation,
+            "lulc_growth_context": lulc_ctx,
+            "urbanisation_boost_applied": use_urban_boost,
+            "urbanisation_cagr_boost_pct": round(urban_cagr_boost * 100.0, 2),
+            "model_integration": {
+                "model1_lulc_transport": lulc_ctx.get("integration_transport", "unknown"),
+                "model1_is_pilot_exploratory": bool(lulc_ctx.get("is_pilot_exploratory", True)),
+                "model3_transit_transport": transit_ctx.get("integration_transport", "unknown"),
+            },
             "model_metadata": {
                 "version": self.version,
                 "algorithm": self.active_model_name,
@@ -1253,6 +1276,14 @@ class PropertyValuationModel:
                 "ready_reckoner_psf_inr": res["ready_reckoner_psf_inr"],
                 "govt_scheme_benefit": res["govt_scheme_benefit"],
                 "water_supply_type": res["water_supply_type"],
+                "dominant_lulc_2020": res["lulc_growth_context"].get("dominant_lulc_2020"),
+                "dominant_lulc_2030": res["lulc_growth_context"].get("dominant_lulc_2030"),
+                "urban_growth_prob_2020": res["lulc_growth_context"].get("urban_growth_prob_2020"),
+                "urban_growth_prob_2025": res["lulc_growth_context"].get("urban_growth_prob_2025"),
+                "urban_growth_prob_2030": res["lulc_growth_context"].get("urban_growth_prob_2030"),
+                "urban_expansion_delta_1990_2020": res["lulc_growth_context"].get("urban_expansion_delta_1990_2020"),
+                "projected_expansion_delta_2020_2030": res["lulc_growth_context"].get("projected_expansion_delta_2020_2030"),
+                "mean_ndvi_2020": res["lulc_growth_context"].get("mean_ndvi_2020"),
             })
         rows.sort(key=lambda r: r["cumulative_gain_pct"], reverse=True)
         return rows

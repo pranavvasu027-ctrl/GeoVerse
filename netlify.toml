@@ -1,8 +1,6 @@
-"$schema" = "https://open-api.netlify.com/netlify.schema.json"
-
 [build]
+  command = "mkdir -p netlify-dist/static && cp models/model-2-property-valuation/templates/index.html netlify-dist/index.html && cp -R models/model-2-property-valuation/static/. netlify-dist/static/"
   publish = "netlify-dist"
-  command = "mkdir -p netlify-dist/static && cp models/model-2-property-valuation/templates/index.html netlify-dist/index.html && cp -r models/model-2-property-valuation/static/* netlify-dist/static/"
 
 [[redirects]]
   from = "/api/*"
@@ -11,11 +9,11 @@
   force = true
 
 [[redirects]]
+  from = "/static/*"
+  to = "/static/:splat"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
-
-[[headers]]
-  for = "/index.html"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
